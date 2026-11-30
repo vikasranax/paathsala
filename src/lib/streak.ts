@@ -1,15 +1,5 @@
 import { supabase } from './supabase';
 
-function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function daysBetween(a: string, b: string): number {
-  const d1 = new Date(a).getTime();
-  const d2 = new Date(b).getTime();
-  return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
-}
-
 export async function getProfile(userId: string) {
   const { data, error } = await supabase
     .from('profiles')
@@ -28,50 +18,37 @@ export async function getProfile(userId: string) {
   return data;
 }
 
-export async function completeToday(userId: string) {
-  const profile = await getProfile(userId);
-  if (!profile) {
-    console.error('completeToday: no profile found for', userId);
-    return null;
-  }
+/**
+ * Streak math runs on the server now (POST /api/streak/complete), so clients
+ * can no longer write streak_count / completed_dates directly.
+ * The userId argument is kept for call-site compatibility; the server derives
+ * the identity from the auth token.
+ */
+export async function completeToday(_userId: string) {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
+    if (!token) return null;
 
-  const today = todayStr();
-  const completedDates: string[] = profile.completed_dates ?? [];
-  const alreadyRecordedToday = completedDates.includes(today);
-
-  if (profile.last_completed === today && alreadyRecordedToday) {
-    return profile;
-  }
-
-  let newCount = profile.streak_count;
-  if (profile.last_completed !== today) {
-    if (!profile.last_completed) {
-      newCount = 1;
-    } else {
-      const gap = daysBetween(profile.last_completed, today);
-      newCount = gap === 1 ? profile.streak_count + 1 : 1;
-    }
-  }
-
-  const updatedDates = alreadyRecordedToday ? completedDates : [...completedDates, today];
-
-  const { data, error } = await supabase
-    .from('profiles')
-    .update({ streak_count: newCount, last_completed: today, completed_dates: updatedDates })
-    .eq('id', userId)
-    .select()
-    .single();
-
-  if (error) {
-    console.error('completeToday update error:', {
-      message: error.message,
-      code: error.code,
-      details: error.details,
-      hint: error.hint,
+    const res = await fetch('/api/streak/complete', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({}),
     });
+
+    const json = await res.json().catch(() => null);
+    if (!res.ok) {
+      console.error('completeToday error:', json && json.error ? json.error : res.status);
+      return null;
+    }
+    return json && json.profile ? json.profile : null;
+  } catch (e) {
+    console.error('completeToday error:', e);
     return null;
   }
-  return data;
 }
 
 export function getBadges(streakCount: number): string[] {

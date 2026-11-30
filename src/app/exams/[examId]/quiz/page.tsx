@@ -115,6 +115,13 @@ export default function QuizPage() {
         })}
       </div>
 
+      {selected !== null && current.explanation && (
+        <div style={{ marginTop: '16px', padding: '12px 14px', background: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '3px solid var(--marigold)' }}>
+          <p style={{ fontSize: '11.5px', fontWeight: 700, letterSpacing: '0.5px', color: 'var(--indigo)', marginBottom: '4px' }}>EXPLANATION</p>
+          <p style={{ fontSize: '13.5px', color: 'var(--ink)', lineHeight: 1.55 }}>{current.explanation}</p>
+        </div>
+      )}
+
       {selected !== null && (
         <button
           onClick={handleNext}

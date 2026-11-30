@@ -2,39 +2,31 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { joinMatch, submitCorrectAnswer, forfeitMatch, timeoutMatch } from '@/lib/arena';
-import { ArenaQuestion } from '@/data/arenaQuestions';
+import { joinMatch, submitAnswer, forfeitMatch, timeoutMatch, type ArenaMatchRow } from '@/lib/arena';
 import TugOfWarVisual from '@/components/TugOfWarVisual';
 import { Copy } from 'lucide-react';
 
-type Match = {
-  id: string;
-  room_code: string;
-  topic: string;
-  status: string;
-  questions: ArenaQuestion[];
-  player1_id: string;
-  player1_name: string;
-  player1_progress: number;
-  player2_id: string | null;
-  player2_name: string | null;
-  player2_progress: number;
-  winner_id: string | null;
-  started_at: string | null;
-  time_limit_seconds: number;
-};
+type LastAnswer = {
+  picked: number;
+  correctIndex: number;
+  correct: boolean;
+  explanation: string | null;
+} | null;
 
 export default function ArenaMatchPage() {
   const params = useParams<{ matchId: string }>();
   const [userId, setUserId] = useState<string | null>(null);
   const [userName, setUserName] = useState('Student');
-  const [match, setMatch] = useState<Match | null>(null);
+  const [match, setMatch] = useState<ArenaMatchRow | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [lastAnswer, setLastAnswer] = useState<LastAnswer>(null);
   const [answeredIndices, setAnsweredIndices] = useState<Set<number>>(new Set());
   const [finishedAllQuestions, setFinishedAllQuestions] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const [answerError, setAnswerError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -46,8 +38,9 @@ export default function ArenaMatchPage() {
         if (profile?.display_name) setUserName(profile.display_name);
       }
 
+      // Match rows are safe to read directly: they no longer contain correctIndex.
       const { data } = await supabase.from('arena_matches').select('*').eq('id', params.matchId).single();
-      setMatch(data);
+      setMatch((data as ArenaMatchRow) ?? null);
       setLoading(false);
     }
     init();
@@ -58,7 +51,7 @@ export default function ArenaMatchPage() {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'arena_matches', filter: `id=eq.${params.matchId}` },
         (payload) => {
-          setMatch(payload.new as Match);
+          setMatch(payload.new as ArenaMatchRow);
         }
       )
       .subscribe();
@@ -77,7 +70,7 @@ export default function ArenaMatchPage() {
       setTimeLeft(remaining);
 
       if (remaining === 0 && userId === match!.player1_id) {
-        timeoutMatch(match!.id, match!.player1_progress, match!.player2_progress, match!.player1_id, match!.player2_id);
+        timeoutMatch(match!.id);
       }
     }
 
@@ -87,8 +80,8 @@ export default function ArenaMatchPage() {
   }, [match, userId]);
 
   async function handleJoin() {
-    if (!userId || !match) return;
-    const updated = await joinMatch(match.id, userId, userName);
+    if (!match) return;
+    const updated = await joinMatch(match.id);
     if (updated) setMatch(updated);
   }
 
@@ -99,38 +92,91 @@ export default function ArenaMatchPage() {
     setSelected(optionIndex);
     setAnsweredIndices((prev) => new Set(prev).add(questionIndex));
 
-    const current = match.questions[questionIndex];
-    const isCorrect = optionIndex === current.correctIndex;
-    const isPlayer1 = userId === match.player1_id;
+    // The server decides whether this answer is correct.
+    const result = await submitAnswer(match.id, questionIndex, optionIndex);
 
-    setTimeout(async () => {
-      if (isCorrect) {
-        const newProgress = (isPlayer1 ? match.player1_progress : match.player2_progress) + 1;
-        await submitCorrectAnswer(match.id, isPlayer1, newProgress, match.questions.length, userId);
-      }
+    if (!result) {
+      // Network/server failure: let the student retry this question.
+      setAnsweredIndices((prev) => {
+        const next = new Set(prev);
+        next.delete(questionIndex);
+        return next;
+      });
       setSelected(null);
+      setAnswerError('Could not reach the server. Please try again.');
+      return;
+    }
 
+    setAnswerError('');
+    setLastAnswer({
+      picked: optionIndex,
+      correctIndex: result.correctIndex,
+      correct: result.correct,
+      explanation: result.explanation,
+    });
+
+    const isPlayer1 = userId === match.player1_id;
+    setMatch((prev) =>
+      prev
+        ? {
+            ...prev,
+            player1_progress: isPlayer1 ? result.progress : prev.player1_progress,
+            player2_progress: isPlayer1 ? prev.player2_progress : result.progress,
+            status: result.finished ? 'finished' : prev.status,
+            winner_id: result.finished ? userId : prev.winner_id,
+          }
+        : prev
+    );
+
+    setTimeout(() => {
+      setSelected(null);
+      setLastAnswer(null);
       const isLastQuestion = questionIndex === match.questions.length - 1;
       if (isLastQuestion) {
         setFinishedAllQuestions(true);
       } else {
         setQuestionIndex((i) => i + 1);
       }
-    }, 700);
+    }, 1100);
   }
 
   async function handleForfeit() {
-    if (!match || !userId) return;
+    if (!match) return;
     const confirmed = window.confirm('Leave this match? Your opponent will be declared the winner.');
     if (!confirmed) return;
 
-    const opponentId = userId === match.player1_id ? match.player2_id : match.player1_id;
-    await forfeitMatch(match.id, opponentId);
+    await forfeitMatch(match.id);
   }
 
   if (loading) return <main style={{ padding: '48px' }}>Loading...</main>;
-  if (!match) return <main style={{ padding: '48px' }}>Match not found.</main>;
-  if (!userId) return <main style={{ padding: '48px' }}>Log in to join this challenge.</main>;
+
+  if (!match) {
+    return (
+      <main style={{ padding: 'clamp(20px, 5vw, 48px)', maxWidth: '480px' }}>
+        <h1 className="font-display text-xl mb-4" style={{ color: 'var(--indigo)' }}>Match not found</h1>
+        <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginBottom: '16px' }}>
+          This match does not exist or has been removed.
+        </p>
+        <Link href="/arena" style={{ display: 'inline-block', padding: '10px 18px', background: 'var(--marigold)', color: 'var(--ink)', textDecoration: 'none', fontWeight: 600 }}>
+          Back to Arena
+        </Link>
+      </main>
+    );
+  }
+
+  if (!userId) {
+    return (
+      <main style={{ padding: 'clamp(20px, 5vw, 48px)', maxWidth: '480px' }}>
+        <h1 className="font-display text-xl mb-4" style={{ color: 'var(--indigo)' }}>Log in to join this challenge</h1>
+        <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginBottom: '16px' }}>
+          Arena matches are for logged-in students.
+        </p>
+        <Link href="/login" style={{ display: 'inline-block', padding: '10px 18px', background: 'var(--marigold)', color: 'var(--ink)', textDecoration: 'none', fontWeight: 600 }}>
+          Go to login
+        </Link>
+      </main>
+    );
+  }
 
   const isPlayer1 = userId === match.player1_id;
   const isPlayer2 = userId === match.player2_id;
@@ -157,7 +203,7 @@ export default function ArenaMatchPage() {
             <Copy size={15} />
           </button>
         </div>
-        {isSpectator && userId && (
+        {isSpectator && (
           <button
             onClick={handleJoin}
             style={{ padding: '10px 18px', background: 'var(--indigo)', color: 'var(--paper)', border: 'none' }}
@@ -175,7 +221,7 @@ export default function ArenaMatchPage() {
     return (
       <main style={{ padding: 'clamp(20px, 5vw, 48px)', maxWidth: '480px' }}>
         <h1 className="font-display text-2xl mb-4" style={{ color: 'var(--indigo)' }}>
-          {isSpectator ? 'Match finished' : isDraw ? "Time's up — it's a draw" : won ? 'You won! 🎉' : 'Better luck next time'}
+          {isSpectator ? 'Match finished' : isDraw ? "Time's up — it's a draw" : won ? 'You won!' : 'Better luck next time'}
         </h1>
         <TugOfWarVisual
           player1Progress={match.player1_progress}
@@ -244,31 +290,46 @@ export default function ArenaMatchPage() {
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '10px' }}>
             Your progress: {myProgress}/{match.questions.length}
           </p>
-          <p style={{ fontSize: '16px', color: 'var(--ink)', marginBottom: '16px' }}>{current.text}</p>
+          <p style={{ fontSize: '16px', color: 'var(--ink)', marginBottom: '16px' }}>{current?.text}</p>
           <div className="flex flex-col gap-2">
-            {current.options.map((opt, i) => (
-              <button
-                key={i}
-                onClick={() => handleAnswer(i)}
-                disabled={selected !== null}
-                style={{
-                  padding: '12px 16px',
-                  textAlign: 'left',
-                  border: '1px solid var(--border)',
-                  background:
-                    selected === i
-                      ? i === current.correctIndex
-                        ? 'var(--feedback-correct-bg)'
-                        : 'var(--feedback-wrong-bg)'
-                      : 'var(--surface)',
-                  color: 'var(--ink)',
-                  cursor: selected === null ? 'pointer' : 'default',
-                }}
-              >
-                {opt}
-              </button>
-            ))}
+            {(current?.options ?? []).map((opt, i) => {
+              const reveal = selected !== null && lastAnswer !== null;
+              const isCorrectOption = reveal && i === lastAnswer!.correctIndex;
+              const isWrongPick = reveal && i === lastAnswer!.picked && !lastAnswer!.correct;
+              return (
+                <button
+                  key={i}
+                  onClick={() => handleAnswer(i)}
+                  disabled={selected !== null}
+                  style={{
+                    padding: '12px 16px',
+                    textAlign: 'left',
+                    border: '1px solid var(--border)',
+                    background: isCorrectOption
+                      ? 'var(--feedback-correct-bg)'
+                      : isWrongPick
+                        ? 'var(--feedback-wrong-bg)'
+                        : 'var(--surface)',
+                    color: 'var(--ink)',
+                    cursor: selected === null ? 'pointer' : 'default',
+                  }}
+                >
+                  {opt}
+                </button>
+              );
+            })}
           </div>
+
+          {selected !== null && lastAnswer?.explanation && (
+            <div style={{ marginTop: '14px', padding: '12px 14px', background: 'var(--surface)', border: '1px solid var(--border)', borderLeft: '3px solid var(--marigold)' }}>
+              <p style={{ fontSize: '11.5px', fontWeight: 700, letterSpacing: '0.5px', color: 'var(--indigo)', marginBottom: '4px' }}>EXPLANATION</p>
+              <p style={{ fontSize: '13.5px', color: 'var(--ink)', lineHeight: 1.55 }}>{lastAnswer.explanation}</p>
+            </div>
+          )}
+
+          {answerError && selected === null && (
+            <p style={{ marginTop: '10px', fontSize: '13px', color: 'var(--kumkum)' }}>{answerError}</p>
+          )}
         </div>
       )}
     </main>

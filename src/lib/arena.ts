@@ -1,44 +1,85 @@
 import { supabase } from './supabase';
-import { getArenaQuestions, ArenaTopic } from '@/data/arenaQuestions';
+import type { ArenaTopic } from '@/data/arenaQuestions';
 
-function generateRoomCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0/I/1 to avoid confusion
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
+export type SanitizedArenaQuestion = {
+  id: string;
+  text: string;
+  options: string[];
+};
+
+export type ArenaMatchRow = {
+  id: string;
+  room_code: string;
+  topic: string;
+  status: string;
+  questions: SanitizedArenaQuestion[];
+  player1_id: string;
+  player1_name: string;
+  player1_progress: number;
+  player2_id: string | null;
+  player2_name: string | null;
+  player2_progress: number;
+  winner_id: string | null;
+  started_at: string | null;
+  time_limit_seconds: number;
+  p1_answered?: number[];
+  p2_answered?: number[];
+};
+
+export type ArenaAnswerResult = {
+  correct: boolean;
+  correctIndex: number;
+  explanation: string | null;
+  progress: number;
+  finished: boolean;
+  total: number;
+};
+
+async function postToApi<T>(path: string, body: Record<string, unknown>): Promise<T> {
+  const { data: { session } } = await supabase.auth.getSession();
+  const token = session?.access_token;
+
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(
+      json && typeof json.error === 'string' ? json.error : `Request failed (${res.status})`
+    );
   }
-  return code;
+  return json as T;
 }
 
-export async function createMatch(userId: string, userName: string, topic: ArenaTopic) {
-  const questions = getArenaQuestions(topic, 10);
-  const roomCode = generateRoomCode();
-
-  const { data, error } = await supabase
-    .from('arena_matches')
-    .insert({
-      topic,
-      questions,
-      room_code: roomCode,
-      player1_id: userId,
-      player1_name: userName,
-    })
-    .select()
-    .single();
-
-  if (error) {
-    console.error('createMatch error:', error);
+/**
+ * Creates a match on the server. The server picks the questions, stores the
+ * answer key privately and returns the sanitized match row (no correctIndex).
+ * userId stays in the signature for call-site compatibility; the server
+ * derives the identity from the auth token.
+ */
+export async function createMatch(_userId: string, userName: string, topic: ArenaTopic) {
+  try {
+    const { match } = await postToApi<{ match: ArenaMatchRow }>('/api/arena/create', { userName, topic });
+    return match;
+  } catch (e) {
+    console.error('createMatch error:', e);
     return null;
   }
-  return data;
 }
 
+/** Room code lookup stays client-side: match rows contain no answers. */
 export async function findMatchByCode(code: string) {
   const { data, error } = await supabase
     .from('arena_matches')
-    .select('*')
+    .select('id, room_code, status')
     .eq('room_code', code.toUpperCase())
-    .single();
+    .maybeSingle();
 
   if (error) {
     console.error('findMatchByCode error:', error);
@@ -47,70 +88,45 @@ export async function findMatchByCode(code: string) {
   return data;
 }
 
-export async function joinMatch(matchId: string, userId: string, userName: string) {
-  const { data, error } = await supabase
-    .from('arena_matches')
-    .update({
-      player2_id: userId,
-      player2_name: userName,
-      status: 'in_progress',
-      started_at: new Date().toISOString(),
-    })
-    .eq('id', matchId)
-    .eq('status', 'waiting')
-    .select()
-    .single();
-
-  if (error) {
-    console.error('joinMatch error:', error);
+export async function joinMatch(matchId: string) {
+  try {
+    const { match } = await postToApi<{ match: ArenaMatchRow }>('/api/arena/join', { matchId });
+    return match;
+  } catch (e) {
+    console.error('joinMatch error:', e);
     return null;
   }
-  return data;
 }
 
-export async function submitCorrectAnswer(
-  matchId: string,
-  isPlayer1: boolean,
-  newProgress: number,
-  totalQuestions: number,
-  userId: string
-) {
-  const updates: Record<string, unknown> = isPlayer1
-    ? { player1_progress: newProgress }
-    : { player2_progress: newProgress };
-
-  if (newProgress >= totalQuestions) {
-    updates.status = 'finished';
-    updates.winner_id = userId;
+export async function submitAnswer(matchId: string, questionIndex: number, optionIndex: number) {
+  try {
+    return await postToApi<ArenaAnswerResult>('/api/arena/answer', {
+      matchId,
+      questionIndex,
+      optionIndex,
+    });
+  } catch (e) {
+    console.error('submitAnswer error:', e);
+    return null;
   }
-
-  const { error } = await supabase.from('arena_matches').update(updates).eq('id', matchId);
-  if (error) console.error('submitCorrectAnswer error:', error);
 }
 
-export async function forfeitMatch(matchId: string, opponentId: string | null) {
-  const { error } = await supabase
-    .from('arena_matches')
-    .update({ status: 'finished', winner_id: opponentId })
-    .eq('id', matchId);
-
-  if (error) console.error('forfeitMatch error:', error);
+export async function forfeitMatch(matchId: string) {
+  try {
+    await postToApi('/api/arena/forfeit', { matchId });
+    return true;
+  } catch (e) {
+    console.error('forfeitMatch error:', e);
+    return false;
+  }
 }
 
-export async function timeoutMatch(
-  matchId: string,
-  player1Progress: number,
-  player2Progress: number,
-  player1Id: string,
-  player2Id: string | null
-) {
-  const winnerId =
-    player1Progress === player2Progress ? null : player1Progress > player2Progress ? player1Id : player2Id;
-
-  const { error } = await supabase
-    .from('arena_matches')
-    .update({ status: 'finished', winner_id: winnerId })
-    .eq('id', matchId);
-
-  if (error) console.error('timeoutMatch error:', error);
+export async function timeoutMatch(matchId: string) {
+  try {
+    await postToApi('/api/arena/timeout', { matchId });
+    return true;
+  } catch (e) {
+    console.error('timeoutMatch error:', e);
+    return false;
+  }
 }

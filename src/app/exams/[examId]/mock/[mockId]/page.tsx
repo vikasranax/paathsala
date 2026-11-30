@@ -116,6 +116,39 @@ setSubmitted(true);
             </div>
           );
         })}
+
+        <h2 className="font-display text-lg mb-3" style={{ color: 'var(--indigo)', marginTop: '28px' }}>
+          Review your answers
+        </h2>
+        {questions.map((q, i) => {
+          const picked: number | undefined = answers[q.id];
+          const wasCorrect = picked === q.correctIndex;
+          const skipped = picked === undefined;
+          return (
+            <div key={q.id} style={{ border: '1px solid var(--border)', padding: '12px 14px', marginBottom: '10px' }}>
+              <p style={{ fontSize: '13.5px', color: 'var(--ink)', marginBottom: '6px', lineHeight: 1.5 }}>
+                <span style={{ fontWeight: 700, color: skipped ? 'var(--text-muted)' : wasCorrect ? 'var(--leaf)' : 'var(--kumkum)' }}>
+                  {skipped ? 'Skipped' : wasCorrect ? 'Correct' : 'Wrong'}
+                </span>
+                {' — '}{i + 1}. {q.text}
+              </p>
+              <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginBottom: '0' }}>
+                Correct answer: {q.options[q.correctIndex]}
+              </p>
+              {picked !== undefined && !wasCorrect && (
+                <p style={{ fontSize: '12.5px', color: 'var(--kumkum)', marginTop: '4px' }}>
+                  Your answer: {q.options[picked]}
+                </p>
+              )}
+              {q.explanation && (
+                <div style={{ marginTop: '8px', padding: '10px 12px', background: 'var(--surface)', borderLeft: '3px solid var(--marigold)' }}>
+                  <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.5px', color: 'var(--indigo)', marginBottom: '2px' }}>EXPLANATION</p>
+                  <p style={{ fontSize: '12.5px', color: 'var(--ink)', lineHeight: 1.5 }}>{q.explanation}</p>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </main>
     );
   }

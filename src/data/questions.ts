@@ -1,5 +1,6 @@
 import { reasoningQuestions } from './sharedReasoning';
 import { getPackQuestions } from './contentPacks';
+import { explanations } from './explanations';
 
 export type Question = {
   id: string;
@@ -7,6 +8,7 @@ export type Question = {
   text: string;
   options: string[];
   correctIndex: number;
+  explanation?: string;
 };
 
 export const questionsByExam: Record<string, Question[]> = {
@@ -58,5 +60,9 @@ export const questionsByExam: Record<string, Question[]> = {
 };
 
 export function getQuestions(examId: string): Question[] {
-  return [...(questionsByExam[examId] ?? []), ...getPackQuestions(examId)];
+  const base = [...(questionsByExam[examId] ?? []), ...getPackQuestions(examId)];
+  return base.map((q) => {
+    const explanation = explanations[`${examId}:${q.id}`];
+    return explanation ? { ...q, explanation } : q;
+  });
 }
