@@ -24,6 +24,7 @@ export async function getProfile(userId: string) {
  * The userId argument is kept for call-site compatibility; the server derives
  * the identity from the auth token.
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function completeToday(_userId: string) {
   try {
     const { data: { session } } = await supabase.auth.getSession();

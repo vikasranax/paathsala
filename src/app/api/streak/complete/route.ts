@@ -1,8 +1,9 @@
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { getAuthenticatedUser, jsonError } from '@/lib/serverAuth';
 
+// Study days follow Indian time, so a student working at 1 am IST gets the right day.
 function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // YYYY-MM-DD
 }
 
 function daysBetween(a: string, b: string): number {
@@ -21,11 +22,7 @@ export async function POST(req: Request) {
 
   if (!profile) {
     const fallbackName = user.email?.split('@')[0] || 'Student';
-    const { data: created } = await admin
-      .from('profiles')
-      .insert({ id: user.id, display_name: fallbackName })
-      .select()
-      .single();
+    const { data: created } = await admin.from('profiles').insert({ id: user.id, display_name: fallbackName }).select().single();
     profile = created;
   }
 

@@ -5,6 +5,7 @@ export type NoteCategory =
   | 'environment'
   | 'economy'
   | 'science'
+  | 'society'
   | 'ethics'
   | 'ir'
   | 'security'
@@ -21,6 +22,7 @@ export const categoryOrder: NoteCategory[] = [
   'environment',
   'economy',
   'science',
+  'society',
   'ethics',
   'ir',
   'security',
@@ -38,6 +40,7 @@ export const categoryLabels: Record<NoteCategory, string> = {
   environment: 'Environment',
   economy: 'Economy',
   science: 'Science',
+  society: 'Society',
   ethics: 'Ethics',
   ir: 'International Relations',
   security: 'Security and Disasters',
@@ -49,7 +52,7 @@ export const categoryLabels: Record<NoteCategory, string> = {
 };
 
 // The "GS" chip shows these General Studies subjects together.
-export const gsCategories: NoteCategory[] = ['history', 'polity', 'geography', 'environment', 'economy', 'science', 'ethics', 'ir', 'security'];
+export const gsCategories: NoteCategory[] = ['history', 'polity', 'geography', 'environment', 'economy', 'science', 'society', 'ethics', 'ir', 'security'];
 
 // Used for the older notes written before categories existed.
 export function categoryFromTopic(topicId: string): NoteCategory {
@@ -71,6 +74,8 @@ export function categoryFromTopic(topicId: string): NoteCategory {
     case 'botany':
     case 'zoology':
       return 'science';
+    case 'society':
+      return 'society';
     case 'ethics':
       return 'ethics';
     case 'ir':

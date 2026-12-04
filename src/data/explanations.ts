@@ -56,7 +56,7 @@ export const explanations: Record<string, string> = {
   // ---------- Arena: reasoning ----------
   'arena:ar1': 'Differences grow by 3 each step: +3, +6, +9, +12, so 32 + 15 = 47.',
   'arena:ar2': 'Circle, Square and Triangle are flat (2D). Sphere is the only solid (3D) shape.',
-  'arena:ar3': 'Each letter shifts one place forward: T-U-V-E-F-O-U. Applying +1 to TEACHER gives UFBDIFS.',
+  'arena:ar3': 'Each letter is moved one place forward in the alphabet (S to T, T to U, U to V and so on). Applying the same shift to TEACHER gives UFBDIFS.',
   'arena:ar4': 'A film is created by a director; a book is created by a writer.',
   'arena:ar5': 'Differences should rise by 2 each time: +4, +6, +8, +10, +12, +14. After 23 the next term should be 33, not 34 — so 34 is the wrong term.',
   'arena:ar6': 'Letter jumps grow by one: +3, +4, +5, +6, +7, then +8 (wrapping past Z). From B, 8 letters ahead is J.',
@@ -99,7 +99,7 @@ export const explanations: Record<string, string> = {
   'arena:ag7': 'Goa is the smallest Indian state by area (about 3,702 sq km).',
   'arena:ag8': 'Under Article 53(2), the President is the Supreme Commander of the Armed Forces.',
   'arena:ag9': 'India became independent on 15 August 1947.',
-  'arena:ag10': 'Indian Railways is organised into 17 zones (some sources count Kolkata Metro separately as an 18th).',
+  'arena:ag10': 'Indian Railways has 18 zones. Kolkata Metro (2010) was the 17th, and the South Coast Railway zone (Visakhapatnam) began operating on 1 June 2026 as the 18th.',
 
   // ---------- Arena: current affairs ----------
   'arena:ac1': 'The repo rate is set by the RBI through its Monetary Policy Committee.',

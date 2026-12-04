@@ -50,22 +50,19 @@ async function postToApi<T>(path: string, body: Record<string, unknown>): Promis
 
   const json = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error(
-      json && typeof json.error === 'string' ? json.error : `Request failed (${res.status})`
-    );
+    throw new Error(json && typeof json.error === 'string' ? json.error : `Request failed (${res.status})`);
   }
   return json as T;
 }
 
 /**
- * Creates a match on the server. The server picks the questions, stores the
- * answer key privately and returns the sanitized match row (no correctIndex).
- * userId stays in the signature for call-site compatibility; the server
- * derives the identity from the auth token.
+ * Creates a match on the server. The server picks the questions, keeps the answer
+ * key private and takes the player name from the profile. The first two arguments
+ * are kept so existing call sites still compile.
  */
-export async function createMatch(_userId: string, userName: string, topic: ArenaTopic) {
+export async function createMatch(_userId: string, _userName: string, topic: ArenaTopic) {
   try {
-    const { match } = await postToApi<{ match: ArenaMatchRow }>('/api/arena/create', { userName, topic });
+    const { match } = await postToApi<{ match: ArenaMatchRow }>('/api/arena/create', { topic });
     return match;
   } catch (e) {
     console.error('createMatch error:', e);
@@ -73,7 +70,7 @@ export async function createMatch(_userId: string, userName: string, topic: Aren
   }
 }
 
-/** Room code lookup stays client-side: match rows contain no answers. */
+/** Room code lookup stays client-side: match rows no longer contain answers. */
 export async function findMatchByCode(code: string) {
   const { data, error } = await supabase
     .from('arena_matches')
@@ -88,7 +85,9 @@ export async function findMatchByCode(code: string) {
   return data;
 }
 
-export async function joinMatch(matchId: string) {
+// Extra arguments (the old userId and userName style) are accepted and ignored.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function joinMatch(matchId: string, ..._legacy: string[]) {
   try {
     const { match } = await postToApi<{ match: ArenaMatchRow }>('/api/arena/join', { matchId });
     return match;
@@ -100,11 +99,7 @@ export async function joinMatch(matchId: string) {
 
 export async function submitAnswer(matchId: string, questionIndex: number, optionIndex: number) {
   try {
-    return await postToApi<ArenaAnswerResult>('/api/arena/answer', {
-      matchId,
-      questionIndex,
-      optionIndex,
-    });
+    return await postToApi<ArenaAnswerResult>('/api/arena/answer', { matchId, questionIndex, optionIndex });
   } catch (e) {
     console.error('submitAnswer error:', e);
     return null;

@@ -18,7 +18,6 @@ type LastAnswer = {
 export default function ArenaMatchPage() {
   const params = useParams<{ matchId: string }>();
   const [userId, setUserId] = useState<string | null>(null);
-  const [userName, setUserName] = useState('Student');
   const [match, setMatch] = useState<ArenaMatchRow | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -32,15 +31,25 @@ export default function ArenaMatchPage() {
   useEffect(() => {
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        setUserId(session.user.id);
-        const { data: profile } = await supabase.from('profiles').select('display_name').eq('id', session.user.id).single();
-        if (profile?.display_name) setUserName(profile.display_name);
-      }
+      if (session) setUserId(session.user.id);
 
-      // Match rows are safe to read directly: they no longer contain correctIndex.
+      // Match rows are safe to read directly: they no longer contain correct answers.
       const { data } = await supabase.from('arena_matches').select('*').eq('id', params.matchId).single();
-      setMatch((data as ArenaMatchRow) ?? null);
+      const row = (data as ArenaMatchRow) ?? null;
+      setMatch(row);
+
+      // After a refresh, carry on from the first question this player has not answered.
+      if (row && session) {
+        const mine = (session.user.id === row.player1_id ? row.p1_answered : row.p2_answered) ?? [];
+        const answered = new Set<number>(mine);
+        setAnsweredIndices(answered);
+        const next = row.questions.findIndex((_, i) => !answered.has(i));
+        if (next === -1) {
+          if (answered.size > 0) setFinishedAllQuestions(true);
+        } else {
+          setQuestionIndex(next);
+        }
+      }
       setLoading(false);
     }
     init();
@@ -69,11 +78,13 @@ export default function ArenaMatchPage() {
       const remaining = Math.max(0, Math.round(match!.time_limit_seconds - elapsed));
       setTimeLeft(remaining);
 
-      if (remaining === 0 && userId === match!.player1_id) {
+      // Either player can ask the server to end the match; the server checks the clock itself.
+      if (remaining === 0 && (userId === match!.player1_id || userId === match!.player2_id)) {
         timeoutMatch(match!.id);
       }
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
@@ -96,7 +107,7 @@ export default function ArenaMatchPage() {
     const result = await submitAnswer(match.id, questionIndex, optionIndex);
 
     if (!result) {
-      // Network/server failure: let the student retry this question.
+      // Network or server failure: let the student retry this question.
       setAnsweredIndices((prev) => {
         const next = new Set(prev);
         next.delete(questionIndex);
@@ -221,7 +232,7 @@ export default function ArenaMatchPage() {
     return (
       <main style={{ padding: 'clamp(20px, 5vw, 48px)', maxWidth: '480px' }}>
         <h1 className="font-display text-2xl mb-4" style={{ color: 'var(--indigo)' }}>
-          {isSpectator ? 'Match finished' : isDraw ? "Time's up — it's a draw" : won ? 'You won!' : 'Better luck next time'}
+          {isSpectator ? 'Match finished' : isDraw ? "Time's up. It's a draw" : won ? 'You won!' : 'Better luck next time'}
         </h1>
         <TugOfWarVisual
           player1Progress={match.player1_progress}
@@ -258,7 +269,7 @@ export default function ArenaMatchPage() {
   return (
     <main style={{ padding: 'clamp(20px, 5vw, 48px)', maxWidth: '640px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '4px' }}>
-        <h1 className="font-display text-xl" style={{ color: 'var(--indigo)' }}>Challenge Arena — {match.topic}</h1>
+        <h1 className="font-display text-xl" style={{ color: 'var(--indigo)' }}>Challenge Arena: {match.topic}</h1>
         {timeLeft !== null && (
           <span className="font-display" style={{ fontSize: '18px', color: timeLeft <= 30 ? 'var(--kumkum)' : 'var(--indigo)' }}>
             {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}

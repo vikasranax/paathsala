@@ -21,18 +21,16 @@ export async function POST(req: Request) {
   const { data: match } = await admin.from('arena_matches').select('*').eq('id', matchId).single();
 
   if (!match) return jsonError('Match not found.', 404);
-  if (match.player1_id !== user.id) {
-    return jsonError('Only the match creator can trigger the timeout.', 403);
+  // Either player may ask; the server checks the clock itself, so it cannot be faked.
+  if (match.player1_id !== user.id && match.player2_id !== user.id) {
+    return jsonError('You are not a player in this match.', 403);
   }
   if (match.status !== 'in_progress') return jsonError('This match is not active.', 409);
   if (!match.started_at) return jsonError('This match never started.', 409);
 
-  // The server checks the clock itself — clients cannot fake a timeout.
   const elapsedSeconds = (Date.now() - new Date(match.started_at).getTime()) / 1000;
   const timeLimit = typeof match.time_limit_seconds === 'number' ? match.time_limit_seconds : 300;
-  if (elapsedSeconds < timeLimit + CLOCK_GRACE_SECONDS) {
-    return jsonError('Time has not run out yet.', 403);
-  }
+  if (elapsedSeconds < timeLimit + CLOCK_GRACE_SECONDS) return jsonError('Time has not run out yet.', 403);
 
   const p1 = match.player1_progress ?? 0;
   const p2 = match.player2_progress ?? 0;
@@ -42,13 +40,15 @@ export async function POST(req: Request) {
     .from('arena_matches')
     .update({ status: 'finished', winner_id: winnerId })
     .eq('id', match.id)
+    .eq('status', 'in_progress')
     .select()
-    .single();
+    .maybeSingle();
 
-  if (error || !updated) {
+  if (error) {
     console.error('arena/timeout error:', error);
     return jsonError('Could not finish the match.', 500);
   }
+  if (!updated) return jsonError('This match is already finished.', 409);
 
   return Response.json({ match: updated });
 }

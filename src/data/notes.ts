@@ -42,7 +42,7 @@ export const notesByExam: Record<string, Note[]> = {
     ...reasoningNotes,
   ],
   'rrb-ntpc': [
-    { id: 'n1', topicId: 'ga-railway', title: 'Indian Railways Basics', body: 'Indian Railways is divided into 17 zones. It is one of the largest railway networks in the world by route length.' },
+    { id: 'n1', topicId: 'ga-railway', title: 'Indian Railways Basics', body: 'Indian Railways has 18 zones; the South Coast Railway zone (Visakhapatnam) began operating on 1 June 2026. It is one of the largest railway networks in the world by route length.' },
     ...reasoningNotes,
   ],
   nda: [

@@ -1,14 +1,13 @@
+import { randomInt } from 'node:crypto';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
-import { getAuthenticatedUser, jsonError } from '@/lib/serverAuth';
+import { getAuthenticatedUser, getDisplayName, jsonError } from '@/lib/serverAuth';
 import { getArenaQuestions, arenaTopics, type ArenaTopic } from '@/data/arenaQuestions';
 
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0/I/1 to avoid confusion
 
 function generateRoomCode(): string {
   let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += CHARS[Math.floor(Math.random() * CHARS.length)];
-  }
+  for (let i = 0; i < 6; i++) code += CHARS[randomInt(CHARS.length)];
   return code;
 }
 
@@ -16,7 +15,7 @@ export async function POST(req: Request) {
   const user = await getAuthenticatedUser(req);
   if (!user) return jsonError('You must be logged in to create a match.', 401);
 
-  let body: { userName?: unknown; topic?: unknown };
+  let body: { topic?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -28,30 +27,22 @@ export async function POST(req: Request) {
     return jsonError('Unknown arena topic.', 400);
   }
 
-  const userName =
-    typeof body.userName === 'string' && body.userName.trim()
-      ? body.userName.trim().slice(0, 40)
-      : 'Student';
-
   const questions = getArenaQuestions(topic, 10);
-  if (questions.length === 0) {
-    return jsonError('No questions available for this topic.', 400);
-  }
+  if (questions.length === 0) return jsonError('No questions available for this topic.', 400);
 
-  // The client must never receive correctIndex. Store sanitized questions in
-  // the match row and keep the answer key in a table only the server reads.
+  // Clients never receive correctIndex: the answer key lives in a private table.
   const publicQuestions = questions.map((q) => ({ id: q.id, text: q.text, options: q.options }));
   const correctIndexes = questions.map((q) => q.correctIndex);
 
   const admin = getSupabaseAdmin();
+  const userName = await getDisplayName(user.id, user.email);
 
-  // Pick a room code that is not already in use.
+  // One open challenge per player: a new one cancels any older waiting challenge.
+  await admin.from('arena_matches').update({ status: 'finished', winner_id: null }).eq('player1_id', user.id).eq('status', 'waiting');
+
   let roomCode = generateRoomCode();
   for (let attempt = 0; attempt < 5; attempt++) {
-    const { count } = await admin
-      .from('arena_matches')
-      .select('id', { count: 'exact', head: true })
-      .eq('room_code', roomCode);
+    const { count } = await admin.from('arena_matches').select('id', { count: 'exact', head: true }).eq('room_code', roomCode);
     if (!count) break;
     roomCode = generateRoomCode();
   }
@@ -76,13 +67,11 @@ export async function POST(req: Request) {
     return jsonError('Could not create the match. Please try again.', 500);
   }
 
-  const { error: keyError } = await admin
-    .from('arena_answer_keys')
-    .insert({ match_id: match.id, correct_indexes: correctIndexes });
-
+  const { error: keyError } = await admin.from('arena_answer_keys').insert({ match_id: match.id, correct_indexes: correctIndexes });
   if (keyError) {
     console.error('arena/create answer key error:', keyError);
-    return jsonError('Match created but the answer key could not be stored.', 500);
+    await admin.from('arena_matches').delete().eq('id', match.id); // never leave a match without its key
+    return jsonError('Could not create the match. Please try again.', 500);
   }
 
   return Response.json({ match });
