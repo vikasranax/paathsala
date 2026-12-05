@@ -1,16 +1,19 @@
- 
 // Downloads openly licensed photos from Wikimedia Commons for the Pictures page.
-// Run from the project root:  node scripts/fetch-gallery-images.mjs
-// It saves photos to public/gallery and writes src/data/galleryImages.generated.ts with each
-// photo's credit, licence and source link. Review the printed list before you commit.
-import { mkdir, writeFile } from 'node:fs/promises';
+// Run from the project root:
+//   node scripts/fetch-gallery-images.mjs               fetch a photo for every picture that has none yet
+//   node scripts/fetch-gallery-images.mjs --redo a,b    fetch these pictures again (use their ids)
+// It saves photos to public/gallery, records each photo's credit, licence and source link in
+// src/data/galleryImages.generated.ts, and writes scripts/gallery-review.html so you can check them.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const API = 'https://commons.wikimedia.org/w/api.php';
 const USER_AGENT = 'PaathsalaGallery/1.0 (educational study site; https://paathsala.vercel.app)';
 const ACCEPTED = [/^cc0/i, /^public domain/i, /^pd[ -]/i, /^cc[ -]by[ -](sa[ -])?\d/i];
+const GENERATED = 'src/data/galleryImages.generated.ts';
 
-// id -> search text. Add file: 'File:Exact name.jpg' to pin one photo you prefer.
+// id -> search text. To pin a photo you prefer, add file: 'File:Exact name.jpg' and run with --redo id.
 export const targets = [
   { id: 'dancing-girl', query: 'Dancing Girl Mohenjo-daro bronze' },
   { id: 'harappan-terracotta', query: 'Harappan terracotta figurine' },
@@ -28,6 +31,37 @@ export const targets = [
   { id: 'great-pyramid-giza', query: 'Great Pyramid of Giza' },
   { id: 'petra', query: 'Petra Jordan Treasury' },
   { id: 'machu-picchu', query: 'Machu Picchu' },
+  { id: 'red-fort', query: 'Red Fort Delhi' },
+  { id: 'agra-fort', query: 'Agra Fort' },
+  { id: 'amber-fort', query: 'Amber Fort Jaipur' },
+  { id: 'fatehpur-sikri', query: 'Buland Darwaza Fatehpur Sikri' },
+  { id: 'humayun-tomb', query: "Humayun's Tomb Delhi" },
+  { id: 'gol-gumbaz', query: 'Gol Gumbaz Bijapur' },
+  { id: 'charminar', query: 'Charminar Hyderabad' },
+  { id: 'khajuraho', query: 'Kandariya Mahadeva Temple Khajuraho' },
+  { id: 'hampi-stone-chariot', query: 'Stone chariot Vittala temple Hampi' },
+  { id: 'shore-temple', query: 'Shore Temple Mahabalipuram' },
+  { id: 'modhera-sun-temple', query: 'Sun Temple Modhera' },
+  { id: 'belur-chennakeshava', query: 'Chennakeshava Temple Belur' },
+  { id: 'rani-ki-vav', query: 'Rani ki Vav Patan' },
+  { id: 'mahabodhi-temple', query: 'Mahabodhi Temple Bodh Gaya' },
+  { id: 'nalanda-ruins', query: 'Nalanda Mahavihara ruins' },
+  { id: 'bhimbetka', query: 'Bhimbetka rock shelters paintings' },
+  { id: 'iron-pillar-delhi', query: 'Iron pillar of Delhi' },
+  { id: 'elephanta-caves', query: 'Elephanta Caves Sadashiva' },
+  { id: 'sarnath-buddha', query: 'Buddha preaching Sarnath Gupta sculpture' },
+  { id: 'gandhara-buddha', query: 'Gandhara Buddha statue' },
+  { id: 'colosseum', query: 'Colosseum Rome' },
+  { id: 'great-wall-china', query: 'Great Wall of China Mutianyu' },
+  { id: 'chichen-itza', query: 'El Castillo Chichen Itza' },
+  { id: 'christ-the-redeemer', query: 'Christ the Redeemer Rio de Janeiro' },
+  { id: 'angkor-wat', query: 'Angkor Wat' },
+  { id: 'parthenon', query: 'Parthenon Athens' },
+  { id: 'grand-canyon', query: 'Grand Canyon' },
+  { id: 'victoria-falls', query: 'Victoria Falls' },
+  { id: 'great-barrier-reef', query: 'Great Barrier Reef aerial' },
+  { id: 'sundarbans', query: 'Sundarbans mangrove' },
+  { id: 'kaziranga', query: 'Kaziranga one-horned rhinoceros' },
 ];
 
 export function cleanText(html) {
@@ -81,11 +115,14 @@ export function buildEntry(id, page) {
   };
 }
 
-export function renderGenerated(entries) {
-  const lines = entries.map(
-    (e) =>
-      `  '${e.id}': { src: ${JSON.stringify(e.image.src)}, credit: ${JSON.stringify(e.image.credit)}, licence: ${JSON.stringify(e.image.licence)}, sourceUrl: ${JSON.stringify(e.image.sourceUrl)} },`
-  );
+// images: { id: { src, credit, licence, sourceUrl } }
+export function renderGenerated(images) {
+  const lines = Object.keys(images)
+    .sort()
+    .map((id) => {
+      const im = images[id];
+      return `  '${id}': { src: ${JSON.stringify(im.src)}, credit: ${JSON.stringify(im.credit)}, licence: ${JSON.stringify(im.licence)}, sourceUrl: ${JSON.stringify(im.sourceUrl)} },`;
+    });
   return [
     "import type { GalleryImage } from './gallery';",
     '',
@@ -95,6 +132,37 @@ export function renderGenerated(entries) {
     '};',
     '',
   ].join('\n');
+}
+
+// Reads back what renderGenerated wrote, so a re-run keeps the photos you already have.
+export function parseGenerated(text) {
+  const out = {};
+  const str = '("(?:[^"\\\\]|\\\\.)*")';
+  const re = new RegExp(`'([a-z0-9-]+)': \\{ src: ${str}, credit: ${str}, licence: ${str}, sourceUrl: ${str} \\}`, 'g');
+  let m;
+  while ((m = re.exec(text))) {
+    out[m[1]] = { src: JSON.parse(m[2]), credit: JSON.parse(m[3]), licence: JSON.parse(m[4]), sourceUrl: JSON.parse(m[5]) };
+  }
+  return out;
+}
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function renderReview(images) {
+  const figures = Object.keys(images)
+    .sort()
+    .map((id) => {
+      const im = images[id];
+      let file = im.sourceUrl;
+      try {
+        file = decodeURIComponent(String(im.sourceUrl).split('/wiki/')[1] ?? im.sourceUrl).replace(/_/g, ' ');
+      } catch {
+        // keep the raw link
+      }
+      return `<figure><img src="../public${esc(im.src)}" alt="${esc(id)}" loading="lazy"><figcaption><strong>${esc(id)}</strong><br>${esc(file)}<br>${esc(im.licence)} &middot; <a href="${esc(im.sourceUrl)}" target="_blank" rel="noopener">source</a></figcaption></figure>`;
+    })
+    .join('\n');
+  return `<!doctype html><meta charset="utf-8"><title>Gallery photo review</title><style>body{font-family:sans-serif;margin:20px;background:#f6f1e3}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}figure{margin:0;background:#fff;border:1px solid #ddd;padding:8px}img{width:100%;height:190px;object-fit:cover}figcaption{font-size:12px;line-height:1.5;margin-top:6px;word-break:break-word}</style><h1>Gallery photo review</h1><p>Check that each photo shows the right subject. To replace one, add file: 'File:Exact name.jpg' to its row in scripts/fetch-gallery-images.mjs, then run the script with --redo and the id.</p><main>${figures}</main>`;
 }
 
 async function getJson(params) {
@@ -145,9 +213,20 @@ async function findPage(target) {
 }
 
 async function main() {
+  const args = process.argv.slice(2);
+  const at = args.indexOf('--redo');
+  const redo = new Set(at >= 0 && args[at + 1] ? args[at + 1].split(',').map((s) => s.trim()) : []);
+
   await mkdir('public/gallery', { recursive: true });
-  const entries = [];
+  const images = existsSync(GENERATED) ? parseGenerated(await readFile(GENERATED, 'utf8')) : {};
+  let added = 0;
+
   for (const target of targets) {
+    const have = images[target.id] && existsSync(`public/gallery/${target.id}.jpg`);
+    if (have && !redo.has(target.id)) {
+      console.log(`${target.id}: already has a photo`);
+      continue;
+    }
     console.log(`\n${target.id}`);
     try {
       const page = await findPage(target);
@@ -159,16 +238,20 @@ async function main() {
       const res = await fetch(entry.imageUrl, { headers: { 'User-Agent': USER_AGENT } });
       if (!res.ok) throw new Error(`download returned ${res.status}`);
       await writeFile(`public/gallery/${target.id}.jpg`, Buffer.from(await res.arrayBuffer()));
-      entries.push(entry);
+      images[target.id] = entry.image;
+      added++;
       console.log(`  ${entry.title}`);
-      console.log(`  ${entry.image.licence} | ${entry.image.sourceUrl}`);
+      console.log(`  ${entry.image.licence}`);
     } catch (error) {
       console.log(`  skipped: ${error.message}`);
     }
     await sleep(600);
   }
-  await writeFile('src/data/galleryImages.generated.ts', renderGenerated(entries));
-  console.log(`\nSaved ${entries.length} photos. Open each source link above and check the photo shows the right subject.`);
+
+  await writeFile(GENERATED, renderGenerated(images));
+  await writeFile('scripts/gallery-review.html', renderReview(images));
+  console.log(`\nAdded ${added} photos. ${Object.keys(images).length} pictures now have a photo.`);
+  console.log('Open scripts/gallery-review.html in your browser and check each photo shows the right subject.');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

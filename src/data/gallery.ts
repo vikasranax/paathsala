@@ -1,15 +1,18 @@
+import { moreGalleryItems } from './galleryMore';
 import { generatedImages } from './galleryImages.generated';
 import type { TopicKey } from './topics';
 
-export type GalleryCategory = 'indus' | 'ancient' | 'temples' | 'islamic' | 'sculpture' | 'world';
+export type GalleryCategory = 'indus' | 'ancient' | 'temples' | 'islamic' | 'forts' | 'sculpture' | 'world' | 'nature';
 
 export const galleryCategories: { id: GalleryCategory; label: string }[] = [
   { id: 'indus', label: 'Indus Valley' },
-  { id: 'ancient', label: 'Mauryan and Buddhist' },
-  { id: 'temples', label: 'Temples' },
+  { id: 'ancient', label: 'Ancient India' },
+  { id: 'temples', label: 'Temples and stepwells' },
   { id: 'islamic', label: 'Indo-Islamic' },
+  { id: 'forts', label: 'Forts and palaces' },
   { id: 'sculpture', label: 'Sculpture and bronzes' },
   { id: 'world', label: 'World wonders' },
+  { id: 'nature', label: 'Natural wonders' },
 ];
 
 // An image may only be hosted with its credit, licence and source recorded (a test enforces this).
@@ -402,7 +405,7 @@ const baseItems: GalleryItem[] = [
   },
 ];
 
-export const galleryItems: GalleryItem[] = baseItems.map((item) => ({
+export const galleryItems: GalleryItem[] = [...baseItems, ...moreGalleryItems].map((item) => ({
   ...item,
   image: item.image ?? generatedImages[item.id],
 }));
