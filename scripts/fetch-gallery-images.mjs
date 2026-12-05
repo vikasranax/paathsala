@@ -1,67 +1,73 @@
 // Downloads openly licensed photos from Wikimedia Commons for the Pictures page.
 // Run from the project root:
-//   node scripts/fetch-gallery-images.mjs               fetch a photo for every picture that has none yet
-//   node scripts/fetch-gallery-images.mjs --redo a,b    fetch these pictures again (use their ids)
+//   node scripts/fetch-gallery-images.mjs                  fetch a photo for every picture that has none yet
+//   node scripts/fetch-gallery-images.mjs --redo a,b       fetch these pictures again (use their ids)
+//   node scripts/fetch-gallery-images.mjs --redo all       fetch every picture again
+// For each picture it first takes the lead photo of the matching Wikipedia article (chosen by
+// editors to show that subject), and only if that is not freely licensed does it search Commons.
 // It saves photos to public/gallery, records each photo's credit, licence and source link in
 // src/data/galleryImages.generated.ts, and writes scripts/gallery-review.html so you can check them.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const API = 'https://commons.wikimedia.org/w/api.php';
+const COMMONS = 'https://commons.wikimedia.org/w/api.php';
+const WIKI = 'https://en.wikipedia.org/w/api.php';
 const USER_AGENT = 'PaathsalaGallery/1.0 (educational study site; https://paathsala.vercel.app)';
 const ACCEPTED = [/^cc0/i, /^public domain/i, /^pd[ -]/i, /^cc[ -]by[ -](sa[ -])?\d/i];
 const GENERATED = 'src/data/galleryImages.generated.ts';
 
-// id -> search text. To pin a photo you prefer, add file: 'File:Exact name.jpg' and run with --redo id.
+// id -> wiki: the English Wikipedia article whose lead photo shows the subject.
+//       query: a Commons search used only if the lead photo is not usable.
+//       file: pin one exact Commons file, for example file: 'File:Exact name.jpg' (then run with --redo id).
 export const targets = [
-  { id: 'dancing-girl', query: 'Dancing Girl Mohenjo-daro bronze' },
+  { id: 'dancing-girl', wiki: 'Dancing Girl (statue)', query: 'Dancing Girl Mohenjo-daro bronze statuette' },
   { id: 'harappan-terracotta', query: 'Harappan terracotta figurine' },
-  { id: 'priest-king', query: 'Priest King Mohenjo-daro' },
-  { id: 'great-bath', query: 'Great Bath Mohenjo-daro' },
-  { id: 'lion-capital', query: 'Lion Capital of Ashoka Sarnath' },
-  { id: 'sanchi-stupa', query: 'Great Stupa Sanchi' },
-  { id: 'ajanta-caves', query: 'Ajanta Caves' },
-  { id: 'kailasa-temple', query: 'Kailasa temple Ellora' },
-  { id: 'konark-sun-temple', query: 'Konark Sun Temple' },
-  { id: 'brihadeeswara-temple', query: 'Brihadisvara Temple Thanjavur' },
-  { id: 'qutub-minar', query: 'Qutub Minar' },
-  { id: 'taj-mahal', query: 'Taj Mahal' },
-  { id: 'chola-nataraja', query: 'Chola bronze Nataraja' },
-  { id: 'great-pyramid-giza', query: 'Great Pyramid of Giza' },
-  { id: 'petra', query: 'Petra Jordan Treasury' },
-  { id: 'machu-picchu', query: 'Machu Picchu' },
-  { id: 'red-fort', query: 'Red Fort Delhi' },
-  { id: 'agra-fort', query: 'Agra Fort' },
-  { id: 'amber-fort', query: 'Amber Fort Jaipur' },
-  { id: 'fatehpur-sikri', query: 'Buland Darwaza Fatehpur Sikri' },
-  { id: 'humayun-tomb', query: "Humayun's Tomb Delhi" },
-  { id: 'gol-gumbaz', query: 'Gol Gumbaz Bijapur' },
-  { id: 'charminar', query: 'Charminar Hyderabad' },
-  { id: 'khajuraho', query: 'Kandariya Mahadeva Temple Khajuraho' },
-  { id: 'hampi-stone-chariot', query: 'Stone chariot Vittala temple Hampi' },
-  { id: 'shore-temple', query: 'Shore Temple Mahabalipuram' },
-  { id: 'modhera-sun-temple', query: 'Sun Temple Modhera' },
-  { id: 'belur-chennakeshava', query: 'Chennakeshava Temple Belur' },
-  { id: 'rani-ki-vav', query: 'Rani ki Vav Patan' },
-  { id: 'mahabodhi-temple', query: 'Mahabodhi Temple Bodh Gaya' },
-  { id: 'nalanda-ruins', query: 'Nalanda Mahavihara ruins' },
-  { id: 'bhimbetka', query: 'Bhimbetka rock shelters paintings' },
-  { id: 'iron-pillar-delhi', query: 'Iron pillar of Delhi' },
-  { id: 'elephanta-caves', query: 'Elephanta Caves Sadashiva' },
+  { id: 'priest-king', wiki: 'Priest-King', query: 'Priest King Mohenjo-daro' },
+  { id: 'great-bath', wiki: 'Great Bath', query: 'Great Bath Mohenjo-daro' },
+  { id: 'lion-capital', wiki: 'Lion Capital of Ashoka', query: 'Lion Capital of Ashoka Sarnath' },
+  { id: 'sanchi-stupa', wiki: 'Sanchi Stupa', query: 'Great Stupa Sanchi' },
+  { id: 'ajanta-caves', wiki: 'Ajanta Caves', query: 'Ajanta Caves' },
+  { id: 'kailasa-temple', wiki: 'Kailasa temple, Ellora', query: 'Kailasa temple Ellora Cave 16' },
+  { id: 'konark-sun-temple', wiki: 'Konark Sun Temple', query: 'Konark Sun Temple' },
+  { id: 'brihadeeswara-temple', wiki: 'Brihadisvara Temple, Thanjavur', query: 'Brihadisvara Temple Thanjavur' },
+  { id: 'qutub-minar', wiki: 'Qutb Minar', query: 'Qutub Minar' },
+  { id: 'taj-mahal', wiki: 'Taj Mahal', query: 'Taj Mahal' },
+  { id: 'chola-nataraja', wiki: 'Nataraja', query: 'Chola bronze Nataraja' },
+  { id: 'great-pyramid-giza', wiki: 'Great Pyramid of Giza', query: 'Great Pyramid of Giza' },
+  { id: 'petra', wiki: 'Petra', query: 'Petra Jordan Treasury' },
+  { id: 'machu-picchu', wiki: 'Machu Picchu', query: 'Machu Picchu' },
+  { id: 'red-fort', wiki: 'Red Fort', query: 'Red Fort Delhi Lahori Gate' },
+  { id: 'agra-fort', wiki: 'Agra Fort', query: 'Agra Fort' },
+  { id: 'amber-fort', wiki: 'Amer Fort', query: 'Amber Fort Jaipur' },
+  { id: 'fatehpur-sikri', wiki: 'Buland Darwaza', query: 'Buland Darwaza Fatehpur Sikri' },
+  { id: 'humayun-tomb', wiki: "Humayun's Tomb", query: "Humayun's Tomb Delhi" },
+  { id: 'gol-gumbaz', wiki: 'Gol Gumbaz', query: 'Gol Gumbaz Bijapur' },
+  { id: 'charminar', wiki: 'Charminar', query: 'Charminar Hyderabad' },
+  { id: 'khajuraho', wiki: 'Kandariya Mahadeva Temple', query: 'Kandariya Mahadeva Temple Khajuraho' },
+  { id: 'hampi-stone-chariot', wiki: 'Vittala Temple', query: 'Stone chariot Vittala temple Hampi' },
+  { id: 'shore-temple', wiki: 'Shore Temple', query: 'Shore Temple Mahabalipuram' },
+  { id: 'modhera-sun-temple', wiki: 'Modhera Sun Temple', query: 'Sun Temple Modhera' },
+  { id: 'belur-chennakeshava', wiki: 'Chennakeshava Temple, Belur', query: 'Chennakeshava Temple Belur' },
+  { id: 'rani-ki-vav', wiki: 'Rani ki vav', query: 'Rani ki Vav Patan' },
+  { id: 'mahabodhi-temple', wiki: 'Mahabodhi Temple', query: 'Mahabodhi Temple Bodh Gaya' },
+  { id: 'nalanda-ruins', wiki: 'Nalanda', query: 'Nalanda Mahavihara ruins' },
+  { id: 'bhimbetka', wiki: 'Bhimbetka rock shelters', query: 'Bhimbetka rock shelters paintings' },
+  { id: 'iron-pillar-delhi', wiki: 'Iron pillar of Delhi', query: 'Iron pillar of Delhi' },
+  { id: 'elephanta-caves', wiki: 'Elephanta Caves', query: 'Elephanta Caves Sadashiva' },
   { id: 'sarnath-buddha', query: 'Buddha preaching Sarnath Gupta sculpture' },
   { id: 'gandhara-buddha', query: 'Gandhara Buddha statue' },
-  { id: 'colosseum', query: 'Colosseum Rome' },
-  { id: 'great-wall-china', query: 'Great Wall of China Mutianyu' },
-  { id: 'chichen-itza', query: 'El Castillo Chichen Itza' },
-  { id: 'christ-the-redeemer', query: 'Christ the Redeemer Rio de Janeiro' },
-  { id: 'angkor-wat', query: 'Angkor Wat' },
-  { id: 'parthenon', query: 'Parthenon Athens' },
-  { id: 'grand-canyon', query: 'Grand Canyon' },
-  { id: 'victoria-falls', query: 'Victoria Falls' },
-  { id: 'great-barrier-reef', query: 'Great Barrier Reef aerial' },
-  { id: 'sundarbans', query: 'Sundarbans mangrove' },
-  { id: 'kaziranga', query: 'Kaziranga one-horned rhinoceros' },
+  { id: 'colosseum', wiki: 'Colosseum', query: 'Colosseum Rome' },
+  { id: 'great-wall-china', wiki: 'Great Wall of China', query: 'Great Wall of China Mutianyu' },
+  { id: 'chichen-itza', wiki: 'Chichen Itza', query: 'El Castillo Chichen Itza' },
+  { id: 'christ-the-redeemer', wiki: 'Christ the Redeemer (statue)', query: 'Christ the Redeemer Rio de Janeiro' },
+  { id: 'angkor-wat', wiki: 'Angkor Wat', query: 'Angkor Wat' },
+  { id: 'parthenon', wiki: 'Parthenon', query: 'Parthenon Athens' },
+  { id: 'grand-canyon', wiki: 'Grand Canyon', query: 'Grand Canyon' },
+  { id: 'victoria-falls', wiki: 'Victoria Falls', query: 'Victoria Falls' },
+  { id: 'great-barrier-reef', wiki: 'Great Barrier Reef', query: 'Great Barrier Reef aerial' },
+  { id: 'sundarbans', wiki: 'Sundarbans', query: 'Sundarbans mangrove forest' },
+  { id: 'kaziranga', wiki: 'Kaziranga National Park', query: 'Kaziranga one-horned rhinoceros' },
 ];
 
 export function cleanText(html) {
@@ -165,10 +171,10 @@ export function renderReview(images) {
   return `<!doctype html><meta charset="utf-8"><title>Gallery photo review</title><style>body{font-family:sans-serif;margin:20px;background:#f6f1e3}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}figure{margin:0;background:#fff;border:1px solid #ddd;padding:8px}img{width:100%;height:190px;object-fit:cover}figcaption{font-size:12px;line-height:1.5;margin-top:6px;word-break:break-word}</style><h1>Gallery photo review</h1><p>Check that each photo shows the right subject. To replace one, add file: 'File:Exact name.jpg' to its row in scripts/fetch-gallery-images.mjs, then run the script with --redo and the id.</p><main>${figures}</main>`;
 }
 
-async function getJson(params) {
-  const url = `${API}?${new URLSearchParams({ format: 'json', formatversion: '2', ...params })}`;
-  const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-  if (!res.ok) throw new Error(`Commons API returned ${res.status}`);
+async function getJson(base, params, fetchImpl) {
+  const url = `${base}?${new URLSearchParams({ format: 'json', formatversion: '2', ...params })}`;
+  const res = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT } });
+  if (!res.ok) throw new Error(`API returned ${res.status}`);
   return res.json();
 }
 
@@ -181,11 +187,38 @@ const INFO_PARAMS = {
   iiextmetadatafilter: 'LicenseShortName|Artist|NonFree',
 };
 
-async function findPage(target) {
-  if (target.file) {
-    const data = await getJson({ action: 'query', titles: target.file, ...INFO_PARAMS });
-    return chooseBest(Object.fromEntries((data.query?.pages ?? []).map((p, i) => [i, p])));
+// The lead photo Wikipedia editors chose for an article, if it is freely licensed.
+export async function leadImageName(article, fetchImpl = fetch) {
+  const data = await getJson(
+    WIKI,
+    { action: 'query', titles: article, redirects: '1', prop: 'pageimages', piprop: 'name', pilicense: 'free' },
+    fetchImpl,
+  );
+  const name = data.query?.pages?.[0]?.pageimage;
+  return typeof name === 'string' && name ? name : null;
+}
+
+async function pageFromTitle(title, fetchImpl) {
+  const data = await getJson(COMMONS, { action: 'query', titles: title, ...INFO_PARAMS }, fetchImpl);
+  return chooseBest(Object.fromEntries((data.query?.pages ?? []).map((p, i) => [i, p])));
+}
+
+export async function findPage(target, fetchImpl = fetch, log = console.log) {
+  if (target.file) return pageFromTitle(target.file, fetchImpl);
+
+  if (target.wiki) {
+    try {
+      const name = await leadImageName(target.wiki, fetchImpl);
+      if (name) {
+        const page = await pageFromTitle(`File:${name}`, fetchImpl);
+        if (page) return page;
+        log('  the article lead photo is not usable here, searching instead');
+      }
+    } catch (error) {
+      log(`  Wikipedia lookup failed: ${error.message}`);
+    }
   }
+
   const ladder = [
     `${target.query} incategory:"Featured pictures on Wikimedia Commons" filemime:image/jpeg`,
     `${target.query} incategory:"Quality images" filemime:image/jpeg`,
@@ -193,19 +226,16 @@ async function findPage(target) {
   ];
   for (const search of ladder) {
     try {
-      const data = await getJson({
-        action: 'query',
-        generator: 'search',
-        gsrsearch: search,
-        gsrnamespace: '6',
-        gsrlimit: '10',
-        ...INFO_PARAMS,
-      });
+      const data = await getJson(
+        COMMONS,
+        { action: 'query', generator: 'search', gsrsearch: search, gsrnamespace: '6', gsrlimit: '10', ...INFO_PARAMS },
+        fetchImpl,
+      );
       const pages = Object.fromEntries((data.query?.pages ?? []).map((p, i) => [i, p]));
       const best = chooseBest(pages);
       if (best) return best;
     } catch (error) {
-      console.log(`  search failed: ${error.message}`);
+      log(`  search failed: ${error.message}`);
     }
     await sleep(400);
   }
@@ -216,6 +246,7 @@ async function main() {
   const args = process.argv.slice(2);
   const at = args.indexOf('--redo');
   const redo = new Set(at >= 0 && args[at + 1] ? args[at + 1].split(',').map((s) => s.trim()) : []);
+  const redoAll = redo.has('all');
 
   await mkdir('public/gallery', { recursive: true });
   const images = existsSync(GENERATED) ? parseGenerated(await readFile(GENERATED, 'utf8')) : {};
@@ -223,7 +254,8 @@ async function main() {
 
   for (const target of targets) {
     const have = images[target.id] && existsSync(`public/gallery/${target.id}.jpg`);
-    if (have && !redo.has(target.id)) {
+    const named = redo.has(target.id);
+    if (have && !named && !redoAll) {
       console.log(`${target.id}: already has a photo`);
       continue;
     }
@@ -231,7 +263,14 @@ async function main() {
     try {
       const page = await findPage(target);
       if (!page) {
-        console.log('  no openly licensed photo found, left as a placeholder');
+        if (named && images[target.id]) {
+          // you asked for a new photo and none was found: do not keep a photo you called wrong
+          delete images[target.id];
+          await rm(`public/gallery/${target.id}.jpg`, { force: true });
+          console.log('  no free photo found: the old photo was removed and a placeholder will show');
+        } else {
+          console.log('  no openly licensed photo found, kept as it was');
+        }
         continue;
       }
       const entry = buildEntry(target.id, page);
@@ -250,7 +289,7 @@ async function main() {
 
   await writeFile(GENERATED, renderGenerated(images));
   await writeFile('scripts/gallery-review.html', renderReview(images));
-  console.log(`\nAdded ${added} photos. ${Object.keys(images).length} pictures now have a photo.`);
+  console.log(`\nAdded or replaced ${added} photos. ${Object.keys(images).length} pictures now have a photo.`);
   console.log('Open scripts/gallery-review.html in your browser and check each photo shows the right subject.');
 }
 
