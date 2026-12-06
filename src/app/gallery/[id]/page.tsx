@@ -97,7 +97,7 @@ function PictureView({ id }: { id: string }) {
   async function share() {
     const url = window.location.href;
     try {
-      if ('share' in navigator) {
+      if (typeof navigator.share === 'function') {
         await navigator.share({ title: item?.title, url });
         return;
       }

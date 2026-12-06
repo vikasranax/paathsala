@@ -84,7 +84,6 @@ export default function ArenaMatchPage() {
       }
     }
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
