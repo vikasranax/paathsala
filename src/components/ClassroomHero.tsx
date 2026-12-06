@@ -8,10 +8,11 @@ import { BookOpen, ChevronLeft, ChevronRight, GraduationCap, Lightbulb, Megaphon
 import { heroScenes, SCENE_HOURS } from '@/data/heroScenes';
 import { boardMessages, kindLabels } from '@/data/boardMessages';
 import type { BoardKind } from '@/data/boardMessages';
+import { heroStats } from '@/data/heroStats';
 
 type HeroStats = { exams: number; questions: number; pictures: number };
 
-const DEFAULT_STATS: HeroStats = { exams: 10, questions: 600, pictures: 47 };
+const DEFAULT_STATS: HeroStats = heroStats;
 const PERIOD = SCENE_HOURS * 3600 * 1000;
 const ROTATE_MS = 9000;
 const blockNow = () => Math.floor(Date.now() / PERIOD);
@@ -23,7 +24,7 @@ const kindIcons: Record<BoardKind, ReactNode> = {
   tip: <Sparkles size={15} />,
 };
 
-export default function ClassroomHero({ stats = DEFAULT_STATS, startHref = '/#exams' }: { stats?: HeroStats; startHref?: string }) {
+export default function ClassroomHero({ stats = DEFAULT_STATS, startHref = '#exams', tagline = 'One school. Every exam. Your language.' }: { stats?: HeroStats; startHref?: string; tagline?: string }) {
   const [ready, setReady] = useState(false);
   const [block, setBlock] = useState<number | null>(null);
   const [broken, setBroken] = useState<string[]>([]);
@@ -71,7 +72,7 @@ export default function ClassroomHero({ stats = DEFAULT_STATS, startHref = '/#ex
         <div className="ch-copy">
           <span className="ch-pill"><GraduationCap size={15} /> Free for every student · Made in India</span>
           <h1 className="ch-logo">पाठशाला</h1>
-          <p className="ch-tagline">One school. Every exam. Your language.</p>
+          <p className="ch-tagline">{tagline}</p>
           <p className="ch-sub">Free notes, practice, mock tests and challenges for {stats.exams} exams.</p>
           <div className="ch-cta">
             <Link href={startHref} className="ch-btn ch-btn-main">Start learning</Link>
