@@ -54,9 +54,9 @@ export default function Header() {
 
   const links = [
     { href: '/', label: t('home') },
-    { href: '/leaderboard', label: 'Leaderboard' },
-    { href: '/arena', label: 'Arena' },
-    { href: '/gallery', label: 'Gallery' },
+    { href: '/leaderboard', label: t('navLeaderboard') },
+    { href: '/arena', label: t('navArena') },
+    { href: '/gallery', label: t('navGallery') },
     userId ? { href: '/profile', label: t('profile') } : { href: '/login', label: t('login') },
   ];
 

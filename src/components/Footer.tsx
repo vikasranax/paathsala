@@ -30,7 +30,7 @@ export default function Footer() {
 
             <div>
               <p style={{ fontSize: '11.5px', color: 'var(--footer-label)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Legal
+                {t('legal')}
               </p>
               <div className="flex flex-col gap-2">
                 <Link href="/privacy" style={{ fontSize: '13.5px', color: 'var(--footer-link)' }}>{t('privacyPolicy')}</Link>

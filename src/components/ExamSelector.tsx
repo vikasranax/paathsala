@@ -7,6 +7,7 @@ import { exams } from '@/data/exams';
 import { examMeta } from '@/data/examMeta';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/lib/LanguageContext';
+import { useTr } from '@/lib/useTr';
 import { Check } from 'lucide-react';
 
 const LOCAL_KEY = 'paathsala_chosen_exams';
@@ -17,6 +18,7 @@ export default function ExamSelector({
   onChange?: (ids: string[]) => void;
 }) {
   const { t } = useLanguage();
+  const tr = useTr();
   const [selected, setSelected] = useState<string[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -93,13 +95,13 @@ export default function ExamSelector({
               </div>
 
               <h3 className="font-display" style={{ fontSize: '17px', color: 'var(--indigo)', marginBottom: '4px' }}>
-                {exam.name}
+                {tr(exam.name)}
               </h3>
               <p style={{ fontSize: '11px', color: 'var(--marigold)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
-                {exam.category}
+                {tr(exam.category)}
               </p>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '14px' }}>
-                {meta?.description}
+                {meta?.description ? tr(meta.description) : null}
               </p>
 
               {isSelected ? (
@@ -115,7 +117,7 @@ export default function ExamSelector({
                     textDecoration: 'none',
                   }}
                 >
-                  Start learning →
+                  {t('startLearning')} →
                 </Link>
               ) : (
                 <button
@@ -133,7 +135,7 @@ export default function ExamSelector({
                     cursor: 'pointer',
                   }}
                 >
-                  <Plus size={14} /> Add to my exams
+                  <Plus size={14} /> {t('addToMyExams')}
                 </button>
               )}
             </div>
