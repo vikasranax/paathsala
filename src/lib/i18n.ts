@@ -1,3 +1,4 @@
+import { extraEn, extraHi } from './i18nExtra';
 export type Locale = 'en' | 'hi' | 'ta' | 'te' | 'kn' | 'ml';
 
 export const localeNames: Record<Locale, string> = {
@@ -255,3 +256,7 @@ export const translations: Record<Locale, Record<string, string>> = {
 };
 
 export type TranslationKey = keyof typeof translations.en;
+
+// Add the extra interface words. Other languages fall back to English until they are reviewed.
+Object.assign(translations.en, extraEn);
+Object.assign(translations.hi, extraHi);
