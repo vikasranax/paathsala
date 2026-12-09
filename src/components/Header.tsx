@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { Home, Landmark, LogIn, LogOut, Menu, Moon, Sun, Swords, Trophy, User, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useTheme } from '@/lib/ThemeContext';
@@ -11,14 +11,6 @@ import { localeNames, Locale } from '@/lib/i18n';
 import GuardedLink from 'next/link';
 
 const linkStyle: CSSProperties = { fontSize: '14px', color: 'var(--indigo)', textDecoration: 'none' };
-
-const mobileLinkStyle: CSSProperties = {
-  padding: '12px 4px',
-  fontSize: '15px',
-  color: 'var(--indigo)',
-  textDecoration: 'none',
-  borderBottom: '1px solid var(--border)',
-};
 
 const controlButtonStyle: CSSProperties = {
   border: '1px solid var(--indigo)',
@@ -47,17 +39,33 @@ export default function Header() {
     return () => listener.subscription.unsubscribe();
   }, []);
 
+  // While the menu is open the page behind it does not scroll, and Escape closes it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
   async function handleLogout() {
+    setMenuOpen(false);
     await supabase.auth.signOut();
     router.push('/login');
   }
 
   const links = [
-    { href: '/', label: t('home') },
-    { href: '/leaderboard', label: t('navLeaderboard') },
-    { href: '/arena', label: t('navArena') },
-    { href: '/gallery', label: t('navGallery') },
-    userId ? { href: '/profile', label: t('profile') } : { href: '/login', label: t('login') },
+    { href: '/', label: t('home'), icon: Home },
+    { href: '/leaderboard', label: t('navLeaderboard'), icon: Trophy },
+    { href: '/arena', label: t('navArena'), icon: Swords },
+    { href: '/gallery', label: t('navGallery'), icon: Landmark },
+    userId ? { href: '/profile', label: t('profile'), icon: User } : { href: '/login', label: t('login'), icon: LogIn },
   ];
 
   return (
@@ -78,7 +86,7 @@ export default function Header() {
               </GuardedLink>
             ))}
             {userId && (
-              <button onClick={handleLogout} title={t('logout')} style={{ ...controlButtonStyle, border: 'none', padding: 0 }}>
+              <button onClick={handleLogout} title={t('logout')} aria-label={t('logout')} style={{ ...controlButtonStyle, border: 'none', padding: 0 }}>
                 <LogOut size={15} />
               </button>
             )}
@@ -87,6 +95,7 @@ export default function Header() {
           <select
             value={locale}
             onChange={(e) => setLocale(e.target.value as Locale)}
+            aria-label={t('languageLabel')}
             style={{ fontSize: '13px', border: '1px solid var(--indigo)', color: 'var(--indigo)', background: 'var(--paper)', padding: '5px 6px' }}
           >
             {Object.entries(localeNames).map(([code, name]) => (
@@ -94,38 +103,49 @@ export default function Header() {
             ))}
           </select>
 
-          <button onClick={toggleTheme} style={controlButtonStyle} title="Toggle theme">
+          <button onClick={toggleTheme} style={controlButtonStyle} title={t('toggleTheme')} aria-label={t('toggleTheme')}>
             {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
           </button>
 
           <button
             className="nav-toggle"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => setMenuOpen(true)}
             style={controlButtonStyle}
-            aria-label="Menu"
+            aria-label={t('menu')}
             aria-expanded={menuOpen}
           >
-            {menuOpen ? <X size={15} /> : <Menu size={15} />}
+            <Menu size={15} />
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <nav className="mobile-menu" onClick={() => setMenuOpen(false)}>
-          {links.map((l) => (
-            <GuardedLink key={l.href} href={l.href} style={mobileLinkStyle}>
-              {l.label}
-            </GuardedLink>
-          ))}
-          {userId && (
-            <button
-              onClick={handleLogout}
-              style={{ ...mobileLinkStyle, display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}
-            >
-              <LogOut size={16} /> {t('logout')}
-            </button>
-          )}
-        </nav>
+        <>
+          <div className="drawer-backdrop" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+          <nav className="drawer" aria-label={t('menu')}>
+            <div className="drawer-top">
+              <span className="drawer-brand">पाठशाला</span>
+              <button className="drawer-close" onClick={() => setMenuOpen(false)} aria-label={t('closeMenu')}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="drawer-links" onClick={() => setMenuOpen(false)}>
+              {links.map((l) => {
+                const LinkIcon = l.icon;
+                return (
+                  <GuardedLink key={l.href} href={l.href} className="drawer-link">
+                    <LinkIcon size={18} /> {l.label}
+                  </GuardedLink>
+                );
+              })}
+            </div>
+            {userId && (
+              <button className="drawer-link drawer-logout" onClick={handleLogout}>
+                <LogOut size={18} /> {t('logout')}
+              </button>
+            )}
+          </nav>
+        </>
       )}
     </header>
   );

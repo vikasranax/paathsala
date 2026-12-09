@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { translations } from '../i18n';
 import { extraEn, extraHi } from '../i18nExtra';
+import { moreEn, moreHi } from '../i18nMore';
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -33,8 +34,10 @@ describe('translations', () => {
   });
 
   it('the extra English and Hindi words match, with the same {placeholders}', () => {
-    expect(Object.keys(extraEn).sort()).toEqual(Object.keys(extraHi).sort());
+    const en = { ...extraEn, ...moreEn };
+    const hi = { ...extraHi, ...moreHi };
+    expect(Object.keys(en).sort()).toEqual(Object.keys(hi).sort());
     const holes = (s: string) => (s.match(/\{[a-z]+\}/g) ?? []).sort().join(',');
-    for (const key of Object.keys(extraEn)) expect(holes(extraHi[key]), key).toBe(holes(extraEn[key]));
+    for (const key of Object.keys(en)) expect(holes(hi[key]), key).toBe(holes(en[key]));
   });
 });

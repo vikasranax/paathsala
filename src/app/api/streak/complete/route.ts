@@ -1,18 +1,8 @@
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
-import { getAuthenticatedUser, jsonError } from '@/lib/serverAuth';
+import { getAuthenticatedUser, jsonError, safeRoute } from '@/lib/serverAuth';
+import { nextStreak, todayIST } from '@/lib/streakMath';
 
-// Study days follow Indian time, so a student working at 1 am IST gets the right day.
-function todayStr(): string {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // YYYY-MM-DD
-}
-
-function daysBetween(a: string, b: string): number {
-  const d1 = new Date(a).getTime();
-  const d2 = new Date(b).getTime();
-  return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
-}
-
-export async function POST(req: Request) {
+async function handler(req: Request) {
   const user = await getAuthenticatedUser(req);
   if (!user) return jsonError('You must be logged in.', 401);
 
@@ -28,7 +18,7 @@ export async function POST(req: Request) {
 
   if (!profile) return jsonError('Profile not found.', 404);
 
-  const today = todayStr();
+  const today = todayIST();
   const completedDates: string[] = profile.completed_dates ?? [];
   const alreadyRecordedToday = completedDates.includes(today);
 
@@ -36,16 +26,7 @@ export async function POST(req: Request) {
     return Response.json({ profile, alreadyDone: true });
   }
 
-  let newCount: number = profile.streak_count ?? 0;
-  if (profile.last_completed !== today) {
-    if (!profile.last_completed) {
-      newCount = 1;
-    } else {
-      const gap = daysBetween(profile.last_completed, today);
-      newCount = gap === 1 ? (profile.streak_count ?? 0) + 1 : 1;
-    }
-  }
-
+  const newCount = nextStreak(profile.last_completed ?? null, profile.streak_count ?? 0, today);
   const updatedDates = alreadyRecordedToday ? completedDates : [...completedDates, today];
 
   const { data: updated, error } = await admin
@@ -62,3 +43,5 @@ export async function POST(req: Request) {
 
   return Response.json({ profile: updated });
 }
+
+export const POST = safeRoute(handler);

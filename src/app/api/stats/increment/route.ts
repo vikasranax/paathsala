@@ -1,5 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
-import { getAuthenticatedUser, jsonError } from '@/lib/serverAuth';
+import { getAuthenticatedUser, jsonError, safeRoute } from '@/lib/serverAuth';
 
 const ALLOWED_COLUMNS = [
   'total_quizzes_completed',
@@ -10,7 +10,7 @@ const ALLOWED_COLUMNS = [
 
 type StatColumn = (typeof ALLOWED_COLUMNS)[number];
 
-export async function POST(req: Request) {
+async function handler(req: Request) {
   const user = await getAuthenticatedUser(req);
   if (!user) return jsonError('You must be logged in.', 401);
 
@@ -44,3 +44,5 @@ export async function POST(req: Request) {
 
   return Response.json({ ok: true, column, value: newValue });
 }
+
+export const POST = safeRoute(handler);

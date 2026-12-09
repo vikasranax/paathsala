@@ -89,7 +89,7 @@ export default function ExamDashboard() {
   }
 
   return (
-    <main className="ex-wrap">
+    <main className="ex-wrap home-main">
       <style>{css}</style>
 
       <section className="ex-banner">

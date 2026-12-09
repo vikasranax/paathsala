@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
-import { getAuthenticatedUser, getDisplayName, jsonError } from '@/lib/serverAuth';
+import { getAuthenticatedUser, getDisplayName, jsonError, safeRoute } from '@/lib/serverAuth';
 import { getArenaQuestions, arenaTopics, type ArenaTopic } from '@/data/arenaQuestions';
 
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0/I/1 to avoid confusion
@@ -11,7 +11,7 @@ function generateRoomCode(): string {
   return code;
 }
 
-export async function POST(req: Request) {
+async function handler(req: Request) {
   const user = await getAuthenticatedUser(req);
   if (!user) return jsonError('You must be logged in to create a match.', 401);
 
@@ -76,3 +76,5 @@ export async function POST(req: Request) {
 
   return Response.json({ match });
 }
+
+export const POST = safeRoute(handler);

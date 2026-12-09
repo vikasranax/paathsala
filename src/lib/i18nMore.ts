@@ -1,0 +1,58 @@
+// More interface words: the mobile menu, the home dashboard and the streak messages.
+export const moreEn: Record<string, string> = {
+  menu: 'Menu',
+  closeMenu: 'Close menu',
+  toggleTheme: 'Toggle theme',
+  languageLabel: 'Language',
+
+  yourExams: 'Your exams',
+  exploreExams: 'All exams',
+  filterAll: 'All',
+  openExam: 'Open',
+  added: 'Added',
+  addShort: 'Add',
+  addExamAria: 'Add {name} to my exams',
+  removeExam: 'Remove {name} from my exams',
+  topicsCount: '{count} topics',
+  percentDone: '{percent}% done',
+  pickExamsHint: 'Add an exam with the + button and your progress will show up here.',
+  syllabusSoonShort: 'Syllabus coming soon',
+
+  streakDays: '{count}-day streak',
+  streakDoneToday: 'Done for today',
+  streakNotYet: "Take today's quiz to keep it going",
+  streakFirst: "Take today's quiz to start your streak",
+  streakLogin: 'Log in to keep a daily streak',
+  streakSaved: "Today's streak has been recorded.",
+  streakNotSaved: 'We could not save your streak right now. Please try again later.',
+  arenaTile: 'Race a friend, head to head',
+};
+
+export const moreHi: Record<string, string> = {
+  menu: 'मेनू',
+  closeMenu: 'मेनू बंद करें',
+  toggleTheme: 'थीम बदलें',
+  languageLabel: 'भाषा',
+
+  yourExams: 'आपकी परीक्षाएँ',
+  exploreExams: 'सभी परीक्षाएँ',
+  filterAll: 'सभी',
+  openExam: 'खोलें',
+  added: 'जोड़ी गई',
+  addShort: 'जोड़ें',
+  addExamAria: '{name} को मेरी परीक्षाओं में जोड़ें',
+  removeExam: '{name} को मेरी परीक्षाओं से हटाएँ',
+  topicsCount: '{count} विषय',
+  percentDone: '{percent}% पूरा',
+  pickExamsHint: '+ बटन से कोई परीक्षा जोड़ें, आपकी प्रगति यहाँ दिखेगी।',
+  syllabusSoonShort: 'पाठ्यक्रम जल्द आ रहा है',
+
+  streakDays: '{count} दिन की स्ट्रीक',
+  streakDoneToday: 'आज का काम पूरा',
+  streakNotYet: 'स्ट्रीक बनाए रखने के लिए आज की क्विज़ दें',
+  streakFirst: 'स्ट्रीक शुरू करने के लिए आज की क्विज़ दें',
+  streakLogin: 'रोज़ की स्ट्रीक के लिए लॉग इन करें',
+  streakSaved: 'आज की स्ट्रीक दर्ज हो गई।',
+  streakNotSaved: 'अभी आपकी स्ट्रीक सहेजी नहीं जा सकी। कृपया बाद में फिर कोशिश करें।',
+  arenaTile: 'दोस्त से सीधी टक्कर लें',
+};

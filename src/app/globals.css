@@ -183,3 +183,18 @@ body {
     font-size: 44px !important;
   }
 }
+
+/* Mobile menu: a drawer that floats over the page instead of pushing it down */
+.drawer-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.5); animation: drawer-fade 0.2s ease; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 100; width: min(300px, 84vw); display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 20px; overflow-y: auto; background: var(--paper); border-left: 1px solid var(--border); box-shadow: -14px 0 34px rgba(0, 0, 0, 0.28); animation: drawer-in 0.22s ease; }
+.drawer-top { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+.drawer-brand { font-family: var(--font-khand), sans-serif; font-size: 22px; font-weight: 700; color: var(--marigold); }
+.drawer-close { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--indigo); cursor: pointer; }
+.drawer-links { display: flex; flex-direction: column; gap: 4px; }
+.drawer-link { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 12px; border: none; border-radius: 10px; background: none; font-size: 15px; text-align: left; color: var(--indigo); text-decoration: none; cursor: pointer; }
+.drawer-link:hover { background: var(--surface); }
+.drawer-logout { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); border-radius: 0; }
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes drawer-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 768px) { .drawer, .drawer-backdrop { display: none; } }
+@media (prefers-reduced-motion: reduce) { .drawer, .drawer-backdrop { animation: none; } }

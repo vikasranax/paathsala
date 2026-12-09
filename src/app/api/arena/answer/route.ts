@@ -1,5 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
-import { getAuthenticatedUser, jsonError } from '@/lib/serverAuth';
+import { getAuthenticatedUser, jsonError, safeRoute } from '@/lib/serverAuth';
 import { explanations } from '@/data/explanations';
 
 const NETWORK_GRACE_SECONDS = 5;
@@ -11,7 +11,7 @@ const RPC_ERRORS: Record<string, [string, number]> = {
   not_found: ['Match not found.', 404],
 };
 
-export async function POST(req: Request) {
+async function handler(req: Request) {
   const user = await getAuthenticatedUser(req);
   if (!user) return jsonError('You must be logged in.', 401);
 
@@ -109,3 +109,5 @@ export async function POST(req: Request) {
     total: out.total ?? questions.length,
   });
 }
+
+export const POST = safeRoute(handler);

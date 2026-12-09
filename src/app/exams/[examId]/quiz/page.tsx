@@ -21,6 +21,7 @@ export default function QuizPage() {
   const [score, setScore] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [finished, setFinished] = useState(false);
+  const [streakSaved, setStreakSaved] = useState(true);
   const { t } = useLanguage();
 
   useLeaveConfirm(!finished && selected === null && index > 0);
@@ -49,7 +50,7 @@ export default function QuizPage() {
       setSelected(null);
     } else {
       if (userId) {
-      await completeToday(userId);
+      setStreakSaved(Boolean(await completeToday(userId)));
       await incrementStat(userId, 'total_quizzes_completed');
       }
       setFinished(true);
@@ -67,7 +68,7 @@ export default function QuizPage() {
 </p>
         {userId ? (
   <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '12px' }}>
-    Today&apos;s streak has been recorded.
+    {streakSaved ? t('streakSaved') : t('streakNotSaved')}
   </p>
 ) : (
   <div style={{ border: '1px solid var(--marigold)', background: 'var(--surface)', padding: '14px 16px', marginTop: '16px' }}>

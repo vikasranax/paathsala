@@ -1,7 +1,7 @@
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
-import { getAuthenticatedUser, getDisplayName, jsonError } from '@/lib/serverAuth';
+import { getAuthenticatedUser, getDisplayName, jsonError, safeRoute } from '@/lib/serverAuth';
 
-export async function POST(req: Request) {
+async function handler(req: Request) {
   const user = await getAuthenticatedUser(req);
   if (!user) return jsonError('You must be logged in to join a match.', 401);
 
@@ -42,3 +42,5 @@ export async function POST(req: Request) {
 
   return Response.json({ match: updated });
 }
+
+export const POST = safeRoute(handler);
