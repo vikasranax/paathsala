@@ -42,6 +42,12 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
 
+  // Check that the OTP contains exactly 8 digits
+  if (!/^\d{8}$/.test(code)) {
+    setError('Please enter the complete 8-digit verification code.');
+    return;
+  }  
+
     const { data, error: verifyError } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
     if (verifyError) return setError(verifyError.message);
     if (!data.user) return setError('Something went wrong. Please try again.');
@@ -88,17 +94,25 @@ export default function LoginPage() {
       ) : (
         <form onSubmit={verifyCode} className="flex flex-col gap-3">
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-            We sent a 6-digit code to {email}. It can take a minute, and it may land in your spam folder.
+            We sent an 8-digit code to {email}. It can take a minute, and it may land in your spam folder.
           </p>
-          <input
-            placeholder="123456"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            required
-            maxLength={6}
-            inputMode="numeric"
-            style={{ ...inputStyle, letterSpacing: '4px', fontSize: '18px' }}
-          />
+          
+<input
+  type="text"
+  placeholder="12345678"
+  value={code}
+  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+  required
+  maxLength={8}
+  inputMode="numeric"
+  pattern="[0-9]{8}"
+  style={{
+    ...inputStyle,
+    letterSpacing: '4px',
+    fontSize: '18px'
+  }}
+/>
+
           {error && <p style={{ color: 'var(--kumkum)', fontSize: '13px' }}>{error}</p>}
           <button type="submit" style={{ padding: '10px', background: 'var(--marigold)', color: 'var(--ink)', border: 'none' }}>
             Verify and continue
@@ -113,7 +127,11 @@ export default function LoginPage() {
           </button>
           <button
             type="button"
-            onClick={() => setStep('email')}
+            onClick={() => {
+  setCode('');
+  setError('');
+  setStep('email');
+}}
             style={{ fontSize: '13px', color: 'var(--indigo)', textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
           >
             Use a different email
