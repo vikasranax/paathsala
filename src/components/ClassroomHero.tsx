@@ -78,6 +78,7 @@ export default function ClassroomHero({ startHref = '#exams' }: { startHref?: st
     <section className={`ch-hero${ready ? ' ch-ready' : ''}`} aria-label="पाठशाला">
       <style>{css}</style>
       <div className="ch-floor" aria-hidden="true" />
+      <div className="skyline ch-skyline" aria-hidden="true" />
       <div className={`ch-inner${scene ? '' : ' ch-noteacher'}`}>
         <div className="ch-copy">
           <h1 className="ch-logo">पाठशाला</h1>
@@ -165,6 +166,7 @@ const css = `
 .ch-hero{position:relative;overflow:hidden;color:var(--hero-text);background:var(--hero-bg)}
 .ch-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(720px 400px at 6% 8%,rgba(255,200,120,.24),transparent 62%);pointer-events:none}
 .ch-floor{position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(#7a4a22,#4f2f14);border-top:3px solid #9a6330}
+.ch-skyline{position:absolute;left:0;right:0;bottom:30px;height:clamp(70px,12vw,120px);background:rgba(0,0,0,.26)}
 .ch-inner{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,44px) clamp(18px,4vw,36px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.7fr);gap:clamp(16px,3vw,32px);align-items:end}
 .ch-inner.ch-noteacher{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 .ch-copy{align-self:center;padding-bottom:52px}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { daysBetween, nextStreak, streakToShow, todayIST } from '../streakMath';
+import { daysBetween, lastDays, nextStreak, streakToShow, todayIST } from '../streakMath';
 
 describe('streak math', () => {
   it('uses Indian time for the day, even when UTC is still the day before', () => {
@@ -28,5 +28,11 @@ describe('streak math', () => {
     expect(streakToShow('2026-12-05', 3, now)).toBe(3);
     expect(streakToShow('2026-12-04', 3, now)).toBe(0);
     expect(streakToShow(null, 3, now)).toBe(0);
+  });
+
+  it('lists the last days ending today, across month and year ends', () => {
+    expect(lastDays('2026-12-06', 3)).toEqual(['2026-12-04', '2026-12-05', '2026-12-06']);
+    expect(lastDays('2027-01-02', 4)).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
+    expect(lastDays('2026-12-06', 360)).toHaveLength(360);
   });
 });

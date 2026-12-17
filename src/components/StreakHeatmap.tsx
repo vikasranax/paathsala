@@ -1,41 +1,52 @@
 'use client';
 
-export default function StreakHeatmap({ completedDates }: { completedDates: string[] }) {
-  const dateSet = new Set(completedDates);
-  const today = new Date();
-  const totalDays = 360;
+import { useEffect, useRef } from 'react';
+import { lastDays, todayIST } from '@/lib/streakMath';
+import { useLanguage } from '@/lib/LanguageContext';
 
-  const days: { date: string; done: boolean; isFirstOfMonth: boolean; monthLabel: string; weekday: number }[] = [];
-  for (let i = totalDays - 1; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const iso = d.toISOString().slice(0, 10);
-    days.push({
-      date: iso,
-      done: dateSet.has(iso),
-      isFirstOfMonth: d.getDate() === 1,
-      monthLabel: d.toLocaleDateString('en-US', { month: 'short' }),
-      weekday: d.getDay(),
-    });
-  }
+const TOTAL_DAYS = 360;
+
+type Day = { date: string; done: boolean; isFirstOfMonth: boolean; month: string; weekday: number };
+
+export default function StreakHeatmap({ completedDates }: { completedDates: string[] }) {
+  const { t, locale } = useLanguage();
+  const scroller = useRef<HTMLDivElement>(null);
+  const tag = locale === 'hi' ? 'hi-IN' : 'en-IN';
+  const dateSet = new Set(completedDates);
+  const monthName = new Intl.DateTimeFormat(tag, { month: 'short', timeZone: 'UTC' });
+  const weekdayName = new Intl.DateTimeFormat(tag, { weekday: 'short', timeZone: 'UTC' });
+
+  // Days are worked out in Indian time, the same as the server, so a cell is never a day off.
+  const days: Day[] = lastDays(todayIST(), TOTAL_DAYS).map((iso) => {
+    const d = new Date(`${iso}T00:00:00Z`);
+    return { date: iso, done: dateSet.has(iso), isFirstOfMonth: d.getUTCDate() === 1, month: monthName.format(d), weekday: d.getUTCDay() };
+  });
 
   const leadingEmpty = days[0].weekday;
   const padded = [...Array(leadingEmpty).fill(null), ...days];
 
-  const weeks: (typeof days[number] | null)[][] = [];
+  const weeks: (Day | null)[][] = [];
   for (let i = 0; i < padded.length; i += 7) {
     weeks.push(padded.slice(i, i + 7));
   }
 
-  const weekdayLabels = ['', 'Mon', '', 'Wed', '', 'Fri', ''];
+  // 7 January 2024 was a Sunday, so row 1 is Monday, 3 is Wednesday and 5 is Friday.
+  const rowLabel = (row: number) => (row === 1 || row === 3 || row === 5 ? weekdayName.format(new Date(Date.UTC(2024, 0, 7 + row))) : '');
+
+  // Open scrolled to today, so the newest days are the ones in view.
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
 
   return (
     <>
       <div
+        ref={scroller}
         style={{
           overflowX: 'auto',
           border: '1px solid var(--border)',
-          borderRadius: '6px',
+          borderRadius: '10px',
           padding: '16px',
           scrollbarWidth: 'none',
           msOverflowStyle: 'none',
@@ -44,9 +55,9 @@ export default function StreakHeatmap({ completedDates }: { completedDates: stri
       >
         <div style={{ display: 'flex' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginRight: '8px', paddingTop: '18px' }}>
-            {weekdayLabels.map((label, i) => (
-              <div key={i} style={{ height: '11px', fontSize: '10px', color: 'var(--text-muted)', lineHeight: '11px' }}>
-                {label}
+            {[0, 1, 2, 3, 4, 5, 6].map((row) => (
+              <div key={row} style={{ height: '11px', fontSize: '10px', color: 'var(--text-muted)', lineHeight: '11px', whiteSpace: 'nowrap' }}>
+                {rowLabel(row)}
               </div>
             ))}
           </div>
@@ -56,8 +67,8 @@ export default function StreakHeatmap({ completedDates }: { completedDates: stri
               {weeks.map((week, wi) => {
                 const monthStart = week.find((d) => d && d.isFirstOfMonth);
                 return (
-                  <div key={wi} style={{ width: '11px', fontSize: '10px', color: 'var(--text-muted)' }}>
-                    {monthStart ? (monthStart as NonNullable<typeof monthStart>).monthLabel : ''}
+                  <div key={wi} style={{ width: '11px', fontSize: '10px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'visible' }}>
+                    {monthStart ? monthStart.month : ''}
                   </div>
                 );
               })}
@@ -69,7 +80,7 @@ export default function StreakHeatmap({ completedDates }: { completedDates: stri
                     day ? (
                       <div
                         key={day.date}
-                        title={`${day.date}${day.done ? ' — completed' : ''}`}
+                        title={`${day.date}${day.done ? ` — ${t('heatDone')}` : ''}`}
                         style={{
                           width: '11px',
                           height: '11px',
@@ -79,7 +90,7 @@ export default function StreakHeatmap({ completedDates }: { completedDates: stri
                       />
                     ) : (
                       <div key={`empty-${wi}-${di}`} style={{ width: '11px', height: '11px' }} />
-                    )
+                    ),
                   )}
                 </div>
               ))}
@@ -88,11 +99,11 @@ export default function StreakHeatmap({ completedDates }: { completedDates: stri
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '6px', marginTop: '10px' }}>
-  <div style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'var(--border)' }} />
-  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Not completed</span>
-  <div style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'var(--marigold)', marginLeft: '10px' }} />
-  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Completed</span>
-</div>
+          <div style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'var(--border)' }} />
+          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{t('heatNotDone')}</span>
+          <div style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'var(--marigold)', marginLeft: '10px' }} />
+          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{t('heatDone')}</span>
+        </div>
       </div>
 
       <style jsx>{`

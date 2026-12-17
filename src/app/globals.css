@@ -198,3 +198,7 @@ body {
 @keyframes drawer-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 768px) { .drawer, .drawer-backdrop { display: none; } }
 @media (prefers-reduced-motion: reduce) { .drawer, .drawer-backdrop { animation: none; } }
+
+/* Skyline art: a silhouette painted in whatever colour is set on the element */
+.skyline { -webkit-mask: url(/art/skyline.svg) repeat-x left bottom / auto 100%; mask: url(/art/skyline.svg) repeat-x left bottom / auto 100%; }
+.footer-skyline { height: clamp(46px, 7vw, 84px); margin-top: 60px; background: var(--hero-bg); }

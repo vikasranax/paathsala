@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
 import { getProfile } from '@/lib/streak';
+import { streakToShow, todayIST } from '@/lib/streakMath';
 import { uploadAvatar } from '@/lib/avatar';
 import { bannerArtMap } from '@/components/BannerArt';
 import StreakHeatmap from '@/components/StreakHeatmap';
@@ -13,10 +15,14 @@ import BannerPicker from '@/components/BannerPicker';
 import EarnedBadges from '@/components/EarnedBadges';
 import ExamsPanel from '@/components/ExamsPanel';
 import { exams } from '@/data/exams';
-import { Camera, Settings, MapPin, Mail, Calendar, Pencil, CheckCircle2 } from 'lucide-react';
+import { useLanguage } from '@/lib/LanguageContext';
+import { useTr } from '@/lib/useTr';
+import { Calendar, Camera, ClipboardList, Flame, Link2, Mail, MapPin, MessageSquare, Pencil, PenLine, Settings } from 'lucide-react';
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { t, locale } = useLanguage();
+  const tr = useTr();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [userId, setUserId] = useState<string | null>(null);
@@ -29,6 +35,7 @@ export default function ProfilePage() {
   const [showCity, setShowCity] = useState(false);
   const [showEmail, setShowEmail] = useState(false);
   const [streak, setStreak] = useState(0);
+  const [lastCompleted, setLastCompleted] = useState<string | null>(null);
   const [completedDates, setCompletedDates] = useState<string[]>([]);
   const [doneToday, setDoneToday] = useState(false);
   const [onLeaderboard, setOnLeaderboard] = useState(false);
@@ -39,13 +46,15 @@ export default function ProfilePage() {
   const [resourcesShared, setResourcesShared] = useState(0);
   const [loading, setLoading] = useState(true);
   const [avatarError, setAvatarError] = useState('');
-  const [joinedAt, setJoinedAt] = useState('');
+  const [joinedRaw, setJoinedRaw] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [bannerPickerOpen, setBannerPickerOpen] = useState(false);
 
   useEffect(() => {
     async function load() {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
         router.push('/login');
         return;
@@ -68,7 +77,8 @@ export default function ProfilePage() {
         setContactEmail(profile.contact_email ?? '');
         setShowCity(profile.show_city ?? false);
         setShowEmail(profile.show_email ?? false);
-        setStreak(profile.streak_count);
+        setStreak(profile.streak_count ?? 0);
+        setLastCompleted(profile.last_completed ?? null);
         setCompletedDates(profile.completed_dates ?? []);
         setOnLeaderboard(profile.show_on_leaderboard ?? false);
         setChosenExams(profile.chosen_exams ?? []);
@@ -76,10 +86,9 @@ export default function ProfilePage() {
         setTotalMocks(profile.total_mocks_completed ?? 0);
         setForumPosts(profile.forum_post_count ?? 0);
         setResourcesShared(profile.resources_shared_count ?? 0);
-        setDoneToday(profile.last_completed === new Date().toISOString().slice(0, 10));
-        if (profile.created_at) {
-          setJoinedAt(new Date(profile.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }));
-        }
+        // Study days follow Indian time, the same as on the server.
+        setDoneToday(profile.last_completed === todayIST());
+        setJoinedRaw(profile.created_at ?? '');
       }
       setLoading(false);
     }
@@ -97,105 +106,100 @@ export default function ProfilePage() {
     if (result.url) setAvatarUrl(result.url);
   }
 
-  if (loading) return <main style={{ padding: '48px' }}>Loading...</main>;
+  if (loading) return <main className="home-main" style={{ padding: '48px' }}>{t('loadingText')}</main>;
 
   const initial = displayName.charAt(0).toUpperCase();
   const BannerArt = bannerArtMap[bannerId] ?? bannerArtMap.marigold;
+  const firstName = displayName.split(' ')[0] || displayName;
+  const shownStreak = streakToShow(lastCompleted, streak);
+  const joined = joinedRaw ? new Date(joinedRaw).toLocaleDateString(locale === 'hi' ? 'hi-IN' : 'en-IN', { month: 'short', year: 'numeric' }) : '';
+  const buddyMessage = doneToday ? t('buddyDone', { name: firstName }) : chosenExams.length === 0 ? t('buddyPick', { name: firstName }) : t('buddyQuiz', { name: firstName });
+  const stats = [
+    { label: t('statQuizzes'), value: totalQuizzes, icon: PenLine },
+    { label: t('statMocks'), value: totalMocks, icon: ClipboardList },
+    { label: t('statForum'), value: forumPosts, icon: MessageSquare },
+    { label: t('statResources'), value: resourcesShared, icon: Link2 },
+  ];
 
   return (
     <div>
-      <div style={{ width: '100%', height: 'clamp(90px, 16vw, 130px)', position: 'relative' }}>
+      <style>{css}</style>
+
+      <div className="pf-banner">
         <BannerArt />
-        <button
-          onClick={() => setBannerPickerOpen(true)}
-          style={{ position: 'absolute', top: '10px', right: '10px', background: 'rgba(0,0,0,0.4)', border: 'none', borderRadius: '50%', width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}
-          title="Change banner"
-        >
-          <Pencil size={13} />
+        <div className="skyline pf-skyline" aria-hidden="true" />
+        <button className="pf-bannerbtn" onClick={() => setBannerPickerOpen(true)} title={t('changeBanner')} aria-label={t('changeBanner')}>
+          <Pencil size={14} />
         </button>
       </div>
 
-      <main style={{ maxWidth: '1280px', margin: '0 auto', padding: 'clamp(16px, 4vw, 40px)' }}>
-        <div className="profile-grid">
-          <aside className="profile-sidebar">
-            <div style={{ position: 'relative', width: 'fit-content', marginTop: 'clamp(-40px, -7vw, -50px)', marginBottom: '14px' }}>
-              <div
-                style={{
-                  width: 'clamp(140px, 22vw, 220px)', height: 'clamp(140px, 22vw, 220px)', borderRadius: '50%',
-                  background: avatarUrl ? `url(${avatarUrl}) center/cover` : 'var(--hero-bg)', color: 'var(--marigold)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-space-grotesk)',
-                  fontSize: '64px', border: '4px solid var(--paper)',
-                }}
-              >
-                {!avatarUrl && initial}
-              </div>
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                style={{ position: 'absolute', bottom: 4, right: 4, width: '32px', height: '32px', borderRadius: '50%', background: 'var(--marigold)', border: '2px solid var(--paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-              >
-                <Camera size={15} color="var(--ink)" />
-              </button>
-              <input ref={fileInputRef} type="file" accept="image/jpeg" onChange={handleAvatarChange} style={{ display: 'none' }} />
+      <main className="home-main pf-wrap">
+        <section className="pf-head">
+          <div className="pf-avatar-wrap">
+            <div className="pf-avatar" style={avatarUrl ? { backgroundImage: `url(${avatarUrl})` } : { background: 'var(--hero-bg)' }}>
+              {!avatarUrl && initial}
             </div>
-
-            {avatarError && <p style={{ color: 'var(--feedback-wrong-text)', fontSize: '12px', marginBottom: '10px' }}>{avatarError}</p>}
-
-            <h1 className="font-display text-xl" style={{ color: 'var(--indigo)', marginBottom: '2px' }}>{displayName}</h1>
-            {bio && <p style={{ color: 'var(--text-muted)', fontSize: '13.5px', marginBottom: '14px' }}>{bio}</p>}
-
-            <button
-              onClick={() => setSettingsOpen(true)}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--indigo)', background: 'none', border: '1px solid var(--border)', padding: '8px 14px', cursor: 'pointer', marginBottom: '16px', width: '100%', justifyContent: 'center' }}
-            >
-              <Settings size={14} /> Edit profile
+            <button className="pf-cam" onClick={() => fileInputRef.current?.click()} title={t('changePhoto')} aria-label={t('changePhoto')}>
+              <Camera size={15} color="var(--ink)" />
             </button>
+            <input ref={fileInputRef} type="file" accept="image/jpeg" onChange={handleAvatarChange} style={{ display: 'none' }} />
+          </div>
 
-            <div className="flex flex-col gap-2" style={{ marginBottom: '14px' }}>
+          <div className="pf-who">
+            <h1 className="font-display pf-name">{displayName}</h1>
+            {bio && <p className="pf-bio">{bio}</p>}
+            <div className="pf-meta">
               {showCity && city && (
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                  <MapPin size={14} /> {city}
-                </span>
+                <span><MapPin size={14} /> {city}</span>
               )}
               {showEmail && contactEmail && (
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                  <Mail size={14} /> {contactEmail}
-                </span>
+                <span><Mail size={14} /> {contactEmail}</span>
               )}
-              {joinedAt && (
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                  <Calendar size={14} /> Joined {joinedAt}
-                </span>
+              {joined && (
+                <span><Calendar size={14} /> {t('joinedOn', { date: joined })}</span>
               )}
             </div>
+            {avatarError && <p style={{ color: 'var(--feedback-wrong-text)', fontSize: '12px', marginTop: '8px' }}>{avatarError}</p>}
+          </div>
 
-            <p style={{ fontSize: '12px', color: onLeaderboard ? 'var(--leaf)' : 'var(--text-muted)' }}>
-              {onLeaderboard ? '● On the leaderboard' : '○ Not on leaderboard'}
-            </p>
-          </aside>
+          <div className="pf-actions">
+            <span className={`pf-lb${onLeaderboard ? ' pf-lb-on' : ''}`}>{onLeaderboard ? `● ${t('onLeaderboardOn')}` : `○ ${t('onLeaderboardOff')}`}</span>
+            <button className="pf-btn" onClick={() => setSettingsOpen(true)}>
+              <Settings size={14} /> {t('editProfile')}
+            </button>
+          </div>
+        </section>
 
-          <div className="profile-main">
-            <ExamsPanel userId={userId!} chosenExams={chosenExams} onChange={setChosenExams} />
+        <section className="pf-buddy">
+          <Image className="pf-buddy-face" src="/hints/hint-b.webp" alt="" width={72} height={72} />
+          <div className="pf-bubble">
+            <p>{buddyMessage}</p>
+            {!doneToday && chosenExams.length > 0 && (
+              <Link href={`/exams/${chosenExams[0]}/quiz`} className="pf-cta">{t('toolQuiz')} →</Link>
+            )}
+          </div>
+        </section>
 
-            <div style={{ marginBottom: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
-                <h2 className="font-display text-lg" style={{ color: 'var(--indigo)' }}>{streak} day streak</h2>
-                {doneToday ? (
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--leaf)', fontWeight: 600 }}>
-                    <CheckCircle2 size={16} /> Today&apos;s quiz done
+        <div className="pf-grid">
+          <div className="pf-main">
+            <section className="pf-card">
+              <div className="pf-streak-top">
+                <div className="pf-streak-id">
+                  <span className={`pf-flame${doneToday ? ' pf-flame-on' : ''}`}><Flame size={22} /></span>
+                  <span>
+                    <span className="pf-streak-n">{t('streakDays', { count: shownStreak })}</span>
+                    <span className="pf-streak-sub">
+                      {doneToday ? t('streakDoneToday') : chosenExams.length === 0 ? t('pickToStart') : shownStreak > 0 ? t('streakNotYet') : t('streakFirst')}
+                    </span>
                   </span>
-                ) : chosenExams.length === 0 ? (
-                  <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>Pick an exam to start today&apos;s streak</span>
-                ) : (
-                  <div className="flex gap-2 flex-wrap">
+                </div>
+                {!doneToday && chosenExams.length > 0 && (
+                  <div className="pf-quizlinks">
                     {chosenExams.slice(0, 3).map((id) => {
                       const exam = exams.find((e) => e.id === id);
                       return (
-                        <Link
-                          key={id}
-                          href={`/exams/${id}/quiz`}
-                          style={{ fontSize: '12.5px', padding: '6px 12px', background: 'var(--marigold)', color: 'var(--ink)', textDecoration: 'none', fontWeight: 600 }}
-                        >
-                          Quiz: {exam?.name ?? id}
+                        <Link key={id} href={`/exams/${id}/quiz`} className="pf-cta">
+                          {t('quizFor', { name: exam ? tr(exam.name) : id })}
                         </Link>
                       );
                     })}
@@ -203,27 +207,29 @@ export default function ProfilePage() {
                 )}
               </div>
               <StreakHeatmap completedDates={completedDates} />
-            </div>
+            </section>
 
-            <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', marginBottom: '24px' }}>
-              {[
-                { label: 'Quizzes', value: totalQuizzes },
-                { label: 'Mock tests', value: totalMocks },
-                { label: 'Forum posts', value: forumPosts },
-                { label: 'Resources', value: resourcesShared },
-              ].map((stat) => (
-                <div key={stat.label} style={{ border: '1px solid var(--border)', padding: '12px', textAlign: 'center' }}>
-                  <p className="font-display" style={{ fontSize: '20px', color: 'var(--indigo)' }}>{stat.value}</p>
-                  <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{stat.label}</p>
+            <section className="pf-stats">
+              {stats.map(({ label, value, icon: StatIcon }) => (
+                <div key={label} className="pf-stat">
+                  <span className="pf-stat-ico"><StatIcon size={18} /></span>
+                  <span>
+                    <span className="pf-stat-n">{value}</span>
+                    <span className="pf-stat-l">{label}</span>
+                  </span>
                 </div>
               ))}
-            </div>
+            </section>
 
-            <div>
-              <h2 className="font-display text-lg mb-3" style={{ color: 'var(--indigo)' }}>Badges</h2>
+            <section className="pf-card">
+              <h2 className="font-display pf-h">{t('badgesTitle')}</h2>
               <EarnedBadges stats={{ streak, totalQuizzes, totalMocks, forumPosts, resourcesShared }} />
-            </div>
+            </section>
           </div>
+
+          <aside className="pf-side">
+            <ExamsPanel userId={userId!} chosenExams={chosenExams} onChange={setChosenExams} />
+          </aside>
         </div>
       </main>
 
@@ -250,3 +256,47 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+const css = `
+.pf-banner{position:relative;width:100%;height:clamp(120px,20vw,190px);overflow:hidden}
+.pf-skyline{position:absolute;left:0;right:0;bottom:-1px;height:clamp(46px,8vw,84px);background:var(--paper);pointer-events:none}
+.pf-bannerbtn{position:absolute;top:12px;right:12px;width:34px;height:34px;border:none;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pf-wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 56px}
+.pf-head{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 22px;margin-top:calc(-1 * clamp(54px,8vw,76px))}
+.pf-avatar-wrap{position:relative;flex-shrink:0}
+.pf-avatar{width:clamp(104px,16vw,148px);height:clamp(104px,16vw,148px);border-radius:50%;border:4px solid var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--font-space-grotesk),sans-serif;font-size:56px;color:var(--marigold);background-size:cover;background-position:center;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.pf-cam{position:absolute;bottom:4px;right:4px;width:34px;height:34px;border-radius:50%;background:var(--marigold);border:2px solid var(--paper);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pf-who{flex:1 1 260px;min-width:0;padding:calc(clamp(54px,8vw,76px) + 10px) 0 6px}
+.pf-name{font-size:clamp(24px,3.4vw,32px);line-height:1.2;color:var(--indigo)}
+.pf-bio{font-size:14px;line-height:1.6;color:var(--text-muted);margin-top:4px;max-width:60ch}
+.pf-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+.pf-meta span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted)}
+.pf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-bottom:8px}
+.pf-lb{font-size:12.5px;color:var(--text-muted)}
+.pf-lb-on{color:var(--leaf)}
+.pf-btn{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;padding:9px 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--indigo);cursor:pointer}
+.pf-btn:hover{border-color:var(--indigo)}
+.pf-buddy{display:flex;align-items:flex-end;gap:14px;margin-top:22px}
+.pf-buddy-face{flex-shrink:0;width:72px;height:72px;border-radius:50%;border:3px solid var(--marigold);background:var(--surface);object-fit:cover}
+.pf-bubble{position:relative;flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 18px;border:1px solid var(--border);border-radius:16px 16px 16px 4px;background:var(--surface);font-size:14.5px;line-height:1.6;color:var(--ink)}
+.pf-bubble::before{content:'';position:absolute;left:-7px;bottom:16px;width:12px;height:12px;background:var(--surface);border-left:1px solid var(--border);border-bottom:1px solid var(--border);transform:rotate(45deg)}
+.pf-cta{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:var(--marigold);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.pf-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;margin-top:22px}
+.pf-main{display:flex;flex-direction:column;gap:20px;min-width:0}
+.pf-card{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:18px}
+.pf-h{font-size:18px;color:var(--indigo);margin:0 0 12px}
+.pf-streak-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.pf-streak-id{display:flex;align-items:center;gap:14px}
+.pf-flame{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--hero-bg);color:var(--marigold)}
+.pf-flame-on{background:var(--marigold);color:var(--ink)}
+.pf-streak-n{display:block;font-family:var(--font-space-grotesk),sans-serif;font-size:21px;font-weight:700;line-height:1.3;color:var(--indigo)}
+.pf-streak-sub{display:block;font-size:12.5px;line-height:1.5;color:var(--text-muted)}
+.pf-quizlinks{display:flex;flex-wrap:wrap;gap:8px}
+.pf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.pf-stat{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.pf-stat-ico{width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--hero-bg);color:var(--marigold)}
+.pf-stat-n{display:block;font-family:var(--font-space-grotesk),sans-serif;font-size:22px;font-weight:700;line-height:1.2;color:var(--indigo)}
+.pf-stat-l{display:block;font-size:12px;color:var(--text-muted)}
+@media (max-width:980px){.pf-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:780px){.pf-who{padding-top:0}}
+`;

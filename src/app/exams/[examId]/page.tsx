@@ -361,6 +361,9 @@ const css = `
 .ex-toc a:hover{background:var(--border)}
 .ex-quick{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-top:8px;border:1px solid var(--border);border-radius:10px;font-size:13.5px;line-height:1.4;color:var(--indigo);text-decoration:none;transition:transform .12s ease,box-shadow .12s ease}
 .ex-official{display:flex;justify-content:space-between;gap:10px;padding:10px 0;color:var(--text-muted);text-decoration:none}
+.ex-banner{position:relative;overflow:hidden}
+.ex-banner::after{content:"";position:absolute;right:0;bottom:0;width:min(560px,70%);height:78%;background:rgba(255,255,255,.08);-webkit-mask:url(/art/skyline.svg) no-repeat right bottom / auto 100%;mask:url(/art/skyline.svg) no-repeat right bottom / auto 100%;pointer-events:none}
+.ex-id,.ex-prog{position:relative;z-index:1}
 @media (max-width:980px){
   .ex-layout{grid-template-columns:minmax(0,1fr)}
   .ex-side{position:static}

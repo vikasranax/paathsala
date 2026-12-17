@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { translations } from '../i18n';
 import { extraEn, extraHi } from '../i18nExtra';
 import { moreEn, moreHi } from '../i18nMore';
+import { artEn, artHi } from '../i18nArt';
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -34,8 +35,8 @@ describe('translations', () => {
   });
 
   it('the extra English and Hindi words match, with the same {placeholders}', () => {
-    const en = { ...extraEn, ...moreEn };
-    const hi = { ...extraHi, ...moreHi };
+    const en = { ...extraEn, ...moreEn, ...artEn };
+    const hi = { ...extraHi, ...moreHi, ...artHi };
     expect(Object.keys(en).sort()).toEqual(Object.keys(hi).sort());
     const holes = (s: string) => (s.match(/\{[a-z]+\}/g) ?? []).sort().join(',');
     for (const key of Object.keys(en)) expect(holes(hi[key]), key).toBe(holes(en[key]));

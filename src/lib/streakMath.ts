@@ -20,3 +20,9 @@ export function streakToShow(last: string | null, current: number, now: Date = n
   if (last === todayIST(now)) return current;
   return last === todayIST(new Date(now.getTime() - 24 * 60 * 60 * 1000)) ? current : 0;
 }
+
+// The last `count` study days ending on todayKey, oldest first, as YYYY-MM-DD.
+export function lastDays(todayKey: string, count: number): string[] {
+  const end = new Date(`${todayKey}T00:00:00Z`).getTime();
+  return Array.from({ length: count }, (_, i) => new Date(end - (count - 1 - i) * 86400000).toISOString().slice(0, 10));
+}

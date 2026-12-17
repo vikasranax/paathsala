@@ -1,3 +1,4 @@
+import { artEn, artHi } from './i18nArt';
 import { moreEn, moreHi } from './i18nMore';
 import { extraEn, extraHi } from './i18nExtra';
 export type Locale = 'en' | 'hi' | 'ta' | 'te' | 'kn' | 'ml';
@@ -263,3 +264,5 @@ Object.assign(translations.en, extraEn);
 Object.assign(translations.hi, extraHi);
 Object.assign(translations.en, moreEn);
 Object.assign(translations.hi, moreHi);
+Object.assign(translations.en, artEn);
+Object.assign(translations.hi, artHi);
