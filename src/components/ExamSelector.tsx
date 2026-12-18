@@ -3,16 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ArrowRight, Check, Plus } from 'lucide-react';
+import { ArrowRight, Check, Lock, Plus } from 'lucide-react';
 import { exams } from '@/data/exams';
 import { examMeta } from '@/data/examMeta';
 import { getExamSyllabus } from '@/data/syllabus';
 import { getCompleted } from '@/lib/syllabusProgress';
-import { supabase } from '@/lib/supabase';
+import { loadChosenExams, saveChosenExams } from '@/lib/chosenExams';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useTr } from '@/lib/useTr';
-
-const LOCAL_KEY = 'paathsala_chosen_exams';
 
 // A colour for each kind of exam, used for the card edge.
 const ACCENT: Record<string, string> = {
@@ -45,22 +43,10 @@ export default function ExamSelector({ onChange }: { onChange?: (ids: string[]) 
 
   useEffect(() => {
     async function load() {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (session) {
-        setUserId(session.user.id);
-        const { data } = await supabase.from('profiles').select('chosen_exams').eq('id', session.user.id).single();
-        const ids = data?.chosen_exams ?? [];
-        setSelected(ids);
-        onChange?.(ids);
-      } else {
-        const raw = localStorage.getItem(LOCAL_KEY);
-        const ids = raw ? JSON.parse(raw) : [];
-        setSelected(ids);
-        onChange?.(ids);
-      }
+      const chosen = await loadChosenExams();
+      setUserId(chosen.userId);
+      setSelected(chosen.ids);
+      onChange?.(chosen.ids);
     }
     load();
   }, [onChange]);
@@ -80,11 +66,7 @@ export default function ExamSelector({ onChange }: { onChange?: (ids: string[]) 
   async function save(updated: string[]) {
     setSelected(updated);
     onChange?.(updated);
-    if (userId) {
-      await supabase.from('profiles').update({ chosen_exams: updated }).eq('id', userId);
-    } else {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(updated));
-    }
+    await saveChosenExams(updated, userId);
   }
 
   const mine = exams.filter((e) => selected.includes(e.id));
@@ -139,7 +121,7 @@ export default function ExamSelector({ onChange }: { onChange?: (ids: string[]) 
             const topics = topicTotals[exam.id];
             const name = tr(exam.name);
             return (
-              <article key={exam.id} className="es-card" style={{ '--accent': ACCENT[exam.category] ?? '#d97706' } as CSSProperties}>
+              <article key={exam.id} className={`es-card${isSelected ? ' es-card-on' : ''}`} style={{ '--accent': ACCENT[exam.category] ?? '#d97706' } as CSSProperties}>
                 <div className="es-card-top">
                   <span className="es-ico">{Icon && <Icon size={20} />}</span>
                   <button
@@ -157,9 +139,15 @@ export default function ExamSelector({ onChange }: { onChange?: (ids: string[]) 
                 <p className="es-desc">{meta?.description ? tr(meta.description) : null}</p>
                 <div className="es-foot">
                   <span className="es-meta">{topics > 0 ? t('topicsCount', { count: topics }) : t('syllabusSoonShort')}</span>
-                  <Link href={`/exams/${exam.id}`} className="es-open">
-                    {t('openExam')} <ArrowRight size={14} />
-                  </Link>
+                  {isSelected ? (
+                    <Link href={`/exams/${exam.id}`} className="es-open">
+                      {t('openExam')} <ArrowRight size={14} />
+                    </Link>
+                  ) : (
+                    <span className="es-locked">
+                      <Lock size={13} aria-hidden="true" /> {t('addToOpen')}
+                    </span>
+                  )}
                 </div>
               </article>
             );
@@ -188,7 +176,7 @@ const css = `
 .es-chip-on{background:var(--hero-bg);border-color:var(--hero-bg);color:var(--hero-text)}
 .es-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .es-card{position:relative;display:flex;flex-direction:column;padding:18px;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:14px;background:var(--surface);transition:transform .12s ease,box-shadow .12s ease}
-.es-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.es-card-on:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.16)}
 .es-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
 .es-add{position:relative;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;font-size:12.5px;font-weight:600;border-radius:999px;border:1px solid var(--border);background:var(--paper);color:var(--indigo);cursor:pointer}
 .es-add:hover{border-color:var(--indigo)}
@@ -198,6 +186,7 @@ const css = `
 .es-desc{font-size:13px;line-height:1.6;color:var(--text-muted);margin:0 0 16px;flex:1}
 .es-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--border)}
 .es-meta{font-size:12.5px;color:var(--text-muted)}
+.es-locked{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted)}
 .es-open{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--indigo);text-decoration:none}
 .es-open::after{content:'';position:absolute;inset:0;border-radius:14px}
 `;

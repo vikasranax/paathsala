@@ -17,6 +17,10 @@ export const moreEn: Record<string, string> = {
   percentDone: '{percent}% done',
   pickExamsHint: 'Add an exam with the + button and your progress will show up here.',
   syllabusSoonShort: 'Syllabus coming soon',
+  addToOpen: 'Add to open',
+  examNotAdded: 'Add {name} to your exams to open it.',
+  addAndOpen: 'Add to my exams',
+  backToExams: 'Back to all exams',
 
   streakDays: '{count}-day streak',
   streakDoneToday: 'Done for today',
@@ -46,6 +50,10 @@ export const moreHi: Record<string, string> = {
   percentDone: '{percent}% पूरा',
   pickExamsHint: '+ बटन से कोई परीक्षा जोड़ें, आपकी प्रगति यहाँ दिखेगी।',
   syllabusSoonShort: 'पाठ्यक्रम जल्द आ रहा है',
+  addToOpen: 'खोलने के लिए जोड़ें',
+  examNotAdded: '{name} खोलने के लिए इसे अपनी परीक्षाओं में जोड़ें।',
+  addAndOpen: 'मेरी परीक्षाओं में जोड़ें',
+  backToExams: 'सभी परीक्षाओं पर वापस जाएँ',
 
   streakDays: '{count} दिन की स्ट्रीक',
   streakDoneToday: 'आज का काम पूरा',
