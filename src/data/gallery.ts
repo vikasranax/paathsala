@@ -1,8 +1,9 @@
+import { historyGalleryItems } from './galleryHistory';
 import { moreGalleryItems } from './galleryMore';
 import { generatedImages } from './galleryImages.generated';
 import type { TopicKey } from './topics';
 
-export type GalleryCategory = 'indus' | 'ancient' | 'temples' | 'islamic' | 'forts' | 'sculpture' | 'world' | 'nature';
+export type GalleryCategory = 'indus' | 'ancient' | 'temples' | 'islamic' | 'forts' | 'sculpture' | 'world' | 'nature' | 'colonial';
 
 export const galleryCategories: { id: GalleryCategory; label: string }[] = [
   { id: 'indus', label: 'Indus Valley' },
@@ -10,6 +11,7 @@ export const galleryCategories: { id: GalleryCategory; label: string }[] = [
   { id: 'temples', label: 'Temples and stepwells' },
   { id: 'islamic', label: 'Indo-Islamic' },
   { id: 'forts', label: 'Forts and palaces' },
+  { id: 'colonial', label: 'Colonial era and freedom struggle' },
   { id: 'sculpture', label: 'Sculpture and bronzes' },
   { id: 'world', label: 'World wonders' },
   { id: 'nature', label: 'Natural wonders' },
@@ -405,7 +407,7 @@ const baseItems: GalleryItem[] = [
   },
 ];
 
-export const galleryItems: GalleryItem[] = [...baseItems, ...moreGalleryItems].map((item) => ({
+export const galleryItems: GalleryItem[] = [...baseItems, ...moreGalleryItems, ...historyGalleryItems].map((item) => ({
   ...item,
   image: item.image ?? generatedImages[item.id],
 }));

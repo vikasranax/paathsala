@@ -12,6 +12,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { moreTargets, moreHints } from './gallery-targets-more.mjs';
 
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const WIKI = 'https://en.wikipedia.org/w/api.php';
@@ -93,6 +94,9 @@ export const hints = {
   parthenon: { must: ['parthenon'], avoid: ['nashville', 'replica', 'model', 'column', 'frieze', 'metope', 'detail'] },
   khajuraho: { must: ['khajuraho|kandariya|lakshmana|vishvanatha'], avoid: ['erotic', 'sculpture', 'couple', 'mithuna', 'detail', 'statue', 'carving', 'panel', 'relief'] },
 };
+
+targets.push(...moreTargets);
+Object.assign(hints, moreHints);
 
 export function cleanText(html) {
   return String(html ?? '')
