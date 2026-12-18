@@ -1,3 +1,4 @@
+import { sculptureGalleryItems } from './gallerySculpture';
 import { historyGalleryItems } from './galleryHistory';
 import { moreGalleryItems } from './galleryMore';
 import { generatedImages } from './galleryImages.generated';
@@ -407,7 +408,7 @@ const baseItems: GalleryItem[] = [
   },
 ];
 
-export const galleryItems: GalleryItem[] = [...baseItems, ...moreGalleryItems, ...historyGalleryItems].map((item) => ({
+export const galleryItems: GalleryItem[] = [...baseItems, ...moreGalleryItems, ...historyGalleryItems, ...sculptureGalleryItems].map((item) => ({
   ...item,
   image: item.image ?? generatedImages[item.id],
 }));

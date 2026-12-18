@@ -13,6 +13,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { moreTargets, moreHints } from './gallery-targets-more.mjs';
+import { sculptureTargets, sculptureHints } from './gallery-targets-sculpture.mjs';
 
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const WIKI = 'https://en.wikipedia.org/w/api.php';
@@ -97,6 +98,8 @@ export const hints = {
 
 targets.push(...moreTargets);
 Object.assign(hints, moreHints);
+targets.push(...sculptureTargets);
+Object.assign(hints, sculptureHints);
 
 export function cleanText(html) {
   return String(html ?? '')
