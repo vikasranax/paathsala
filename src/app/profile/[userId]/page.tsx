@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { getProfile } from '@/lib/streak';
+import { getPublicContact } from '@/lib/profileContact';
 import { bannerArtMap } from '@/components/BannerArt';
 import StreakHeatmap from '@/components/StreakHeatmap';
 import EarnedBadges from '@/components/EarnedBadges';
@@ -34,6 +35,7 @@ export default function PublicProfilePage() {
   const params = useParams<{ userId: string }>();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [contact, setContact] = useState<{ city: string | null; contactEmail: string | null }>({ city: null, contactEmail: null });
 
   useEffect(() => {
     async function load() {
@@ -43,6 +45,7 @@ export default function PublicProfilePage() {
         return;
       }
       setProfile(data);
+      setContact(await getPublicContact(params.userId));
     }
     load();
   }, [params.userId]);
@@ -100,14 +103,14 @@ export default function PublicProfilePage() {
             {profile.bio && <p style={{ color: 'var(--text-muted)', fontSize: '13.5px', marginBottom: '14px' }}>{profile.bio}</p>}
 
             <div className="flex flex-col gap-2" style={{ marginBottom: '14px' }}>
-              {profile.show_city && profile.city && (
+              {contact.city && (
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                  <MapPin size={14} /> {profile.city}
+                  <MapPin size={14} /> {contact.city}
                 </span>
               )}
-              {profile.show_email && profile.contact_email && (
+              {contact.contactEmail && (
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                  <Mail size={14} /> {profile.contact_email}
+                  <Mail size={14} /> {contact.contactEmail}
                 </span>
               )}
               {joinedAt && (

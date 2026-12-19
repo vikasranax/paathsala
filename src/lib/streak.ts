@@ -1,9 +1,14 @@
 import { supabase } from './supabase';
 
+// Every profile column the browser may read. city and contact_email are left out on purpose:
+// they come from the server (see profileContact.ts), which respects the show_city / show_email switches.
+const PROFILE_COLUMNS =
+  'id, display_name, streak_count, last_completed, chosen_exams, created_at, locale, is_admin, show_on_leaderboard, completed_dates, avatar_url, bio, banner_id, show_city, show_email, total_quizzes_completed, total_mocks_completed, forum_post_count, resources_shared_count';
+
 export async function getProfile(userId: string) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('*')
+    .select(PROFILE_COLUMNS)
     .eq('id', userId)
     .single();
   if (error) {

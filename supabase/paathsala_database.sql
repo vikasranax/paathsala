@@ -321,6 +321,18 @@ begin
     on public.profiles to authenticated;
   revoke insert on public.profiles from anon, authenticated;
   grant insert (id, display_name) on public.profiles to authenticated;
+
+  -- Profiles: city and contact_email can no longer be read through the public API.
+  -- The site gets them from the server (/api/profile/...), which respects the show_city / show_email switches.
+  -- Every other column stays readable. A column added to profiles later must be added to this grant too.
+  revoke select on public.profiles from anon, authenticated;
+  execute format(
+    'grant select (%s) on public.profiles to anon, authenticated',
+    (select string_agg(quote_ident(column_name), ', ' order by ordinal_position)
+       from information_schema.columns
+      where table_schema = 'public' and table_name = 'profiles'
+        and column_name not in ('city', 'contact_email'))
+  );
 end $$;
 
 notify pgrst, 'reload schema';
