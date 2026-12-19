@@ -239,6 +239,9 @@ export default function ArenaMatchPage() {
           totalQuestions={match.questions.length}
           player1Name={match.player1_name}
           player2Name={match.player2_name ?? 'Opponent'}
+          player1Wrong={Math.max(0, (match.p1_answered?.length ?? 0) - match.player1_progress)}
+          player2Wrong={Math.max(0, (match.p2_answered?.length ?? 0) - match.player2_progress)}
+          winner={match.status === 'finished' ? (match.winner_id === match.player1_id ? 'p1' : match.winner_id === match.player2_id ? 'p2' : 'draw') : null}
         />
       </main>
     );
@@ -257,6 +260,9 @@ export default function ArenaMatchPage() {
           totalQuestions={match.questions.length}
           player1Name={match.player1_name}
           player2Name={match.player2_name ?? 'Opponent'}
+          player1Wrong={Math.max(0, (match.p1_answered?.length ?? 0) - match.player1_progress)}
+          player2Wrong={Math.max(0, (match.p2_answered?.length ?? 0) - match.player2_progress)}
+          winner={match.status === 'finished' ? (match.winner_id === match.player1_id ? 'p1' : match.winner_id === match.player2_id ? 'p2' : 'draw') : null}
         />
       </main>
     );
@@ -291,6 +297,9 @@ export default function ArenaMatchPage() {
         totalQuestions={match.questions.length}
         player1Name={match.player1_name}
         player2Name={match.player2_name ?? 'Waiting...'}
+        player1Wrong={Math.max(0, (match.p1_answered?.length ?? 0) - match.player1_progress)}
+        player2Wrong={Math.max(0, (match.p2_answered?.length ?? 0) - match.player2_progress)}
+        winner={match.status === 'finished' ? (match.winner_id === match.player1_id ? 'p1' : match.winner_id === match.player2_id ? 'p2' : 'draw') : null}
       />
 
       {isSpectator ? (
