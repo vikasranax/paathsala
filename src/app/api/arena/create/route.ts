@@ -1,7 +1,8 @@
 import { randomInt } from 'node:crypto';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { getAuthenticatedUser, getDisplayName, jsonError, safeRoute } from '@/lib/serverAuth';
-import { getArenaQuestions, arenaTopics, type ArenaTopic } from '@/data/arenaQuestions';
+import { arenaTopics, type ArenaTopic } from '@/data/arenaQuestions';
+import { getArenaPoolQuestions } from '@/data/arenaPool';
 
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0/I/1 to avoid confusion
 
@@ -27,7 +28,7 @@ async function handler(req: Request) {
     return jsonError('Unknown arena topic.', 400);
   }
 
-  const questions = getArenaQuestions(topic, 10);
+  const questions = getArenaPoolQuestions(topic, 10);
   if (questions.length === 0) return jsonError('No questions available for this topic.', 400);
 
   // Clients never receive correctIndex: the answer key lives in a private table.
