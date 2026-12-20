@@ -21,6 +21,9 @@ export const moreEn: Record<string, string> = {
   examNotAdded: 'Add {name} to your exams to open it.',
   addAndOpen: 'Add to my exams',
   backToExams: 'Back to all exams',
+  profileNotFound: 'This profile was not found.',
+  preparingFor: 'Preparing for',
+  noExamsListed: 'No exams listed yet.',
 
   streakDays: '{count}-day streak',
   streakDoneToday: 'Done for today',
@@ -54,6 +57,9 @@ export const moreHi: Record<string, string> = {
   examNotAdded: '{name} खोलने के लिए इसे अपनी परीक्षाओं में जोड़ें।',
   addAndOpen: 'मेरी परीक्षाओं में जोड़ें',
   backToExams: 'सभी परीक्षाओं पर वापस जाएँ',
+  profileNotFound: 'यह प्रोफ़ाइल नहीं मिली।',
+  preparingFor: 'तैयारी कर रहे हैं',
+  noExamsListed: 'अभी कोई परीक्षा सूचीबद्ध नहीं है।',
 
   streakDays: '{count} दिन की स्ट्रीक',
   streakDoneToday: 'आज का काम पूरा',

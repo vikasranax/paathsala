@@ -3,7 +3,6 @@ import Header from '@/components/Header';
 import { LanguageProvider } from '@/lib/LanguageContext';
 import { Space_Grotesk, Khand, Work_Sans } from 'next/font/google';
 import TranslationNotice from '@/components/TranslationNotice';
-import Footer from '@/components/Footer';
 import { ThemeProvider } from '@/lib/ThemeContext';
 import './globals.css';
 
@@ -85,10 +84,9 @@ export default function RootLayout({
       <Header />
       <TranslationNotice />
       <div style={{ flex: 1 }}>{children}</div>
-      <Footer />
     </div>
   </LanguageProvider>
-</ThemeProvider>  
+</ThemeProvider>
       </body>
     </html>
   );
