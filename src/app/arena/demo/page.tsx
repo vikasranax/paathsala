@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import ArenaStage from '@/components/ArenaStage';
+import TugStage from '@/components/TugStage';
 
 type Side = { progress: number; wrong: number };
 
@@ -19,7 +20,11 @@ export default function ArenaDemoPage() {
   return (
     <main style={{ maxWidth: 760, margin: '0 auto', padding: 'clamp(16px, 4vw, 40px)' }}>
       <h1 className="font-display text-2xl" style={{ color: 'var(--indigo)', marginBottom: 12 }}>Arena animation try-out</h1>
-      <ArenaStage mode={mode} total={total} p1={{ name: 'Player one', ...a }} p2={{ name: 'Player two', ...b }} winner={winner} sound={sound} />
+      {mode === 'tug' ? (
+        <TugStage total={total} p1={{ name: 'Player one', ...a }} p2={{ name: 'Player two', ...b }} winner={winner} />
+      ) : (
+        <ArenaStage mode="slap" total={total} p1={{ name: 'Player one', ...a }} p2={{ name: 'Player two', ...b }} winner={winner} sound={sound} />
+      )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
         <button style={btn} onClick={() => setMode(mode === 'tug' ? 'slap' : 'tug')}>Mode: {mode === 'tug' ? 'Tug of war' : 'Slap-slap'}</button>
         <button style={btn} onClick={() => setSound(!sound)}>Sound: {sound ? 'on' : 'off'}</button>

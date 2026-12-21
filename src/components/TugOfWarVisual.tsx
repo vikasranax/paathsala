@@ -1,6 +1,6 @@
 'use client';
 
-import ArenaStage from '@/components/ArenaStage';
+import TugStage from '@/components/TugStage';
 
 export default function TugOfWarVisual({
   player1Progress,
@@ -22,8 +22,7 @@ export default function TugOfWarVisual({
   winner?: 'p1' | 'p2' | 'draw' | null;
 }) {
   return (
-    <ArenaStage
-      mode="tug"
+    <TugStage
       total={totalQuestions}
       p1={{ name: player1Name, progress: player1Progress, wrong: player1Wrong }}
       p2={{ name: player2Name, progress: player2Progress, wrong: player2Wrong }}
