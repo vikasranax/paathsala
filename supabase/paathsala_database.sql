@@ -35,6 +35,8 @@ alter table public.profiles
   add column if not exists forum_post_count int not null default 0,
   add column if not exists resources_shared_count int not null default 0;
 
+alter table public.profiles add column if not exists selected_character text not null default 'yellow';
+
 create table if not exists public.forum_posts (
   id uuid default gen_random_uuid() primary key,
   exam_id text not null,
@@ -349,3 +351,26 @@ select
 
 -- First time on a brand-new database only: make yourself the admin (use your own user id):
 -- update public.profiles set is_admin = true where id = 'PASTE-YOUR-USER-ID-HERE';
+
+-- ============================================================
+--  Character shop: who owns which Arena character.
+--  The catalogue (names, art, prices) lives in the site code. This table only records ownership,
+--  and only the server writes to it (after a verified payment, a gift or a free grant).
+-- ============================================================
+create table if not exists public.user_characters (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  character_id text not null,
+  source text not null check (source in ('purchase', 'gift', 'admin')),
+  payment_ref text,                    -- the payment gateway's payment id for purchases
+  age_confirmed_at timestamptz,        -- when the buyer confirmed being 18 or older
+  created_at timestamptz not null default now(),
+  primary key (user_id, character_id)
+);
+create unique index if not exists user_characters_payment_idx
+  on public.user_characters (payment_ref, character_id) where payment_ref is not null;  -- one grant per payment
+
+alter table public.user_characters enable row level security;
+drop policy if exists "Users can see their own characters" on public.user_characters;
+create policy "Users can see their own characters" on public.user_characters for select using (auth.uid() = user_id);
+revoke all on public.user_characters from anon;
+revoke insert, update, delete on public.user_characters from authenticated;
