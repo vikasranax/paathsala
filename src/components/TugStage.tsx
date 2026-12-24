@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { POSE_SCALE, tugPoses, type PoseName } from '@/data/arenaPoses';
+import { CAST_SCALE, CHARACTER_COLORS, cast, type CharId, type PoseName } from '@/data/arenaCast';
 
 export type TugSide = { name: string; progress: number; wrong?: number };
 
 type Props = {
+  left?: CharId;
+  right?: CharId;
   total: number;
   p1: TugSide;
   p2: TugSide;
@@ -18,15 +20,17 @@ const H = 400;
 const GROUND = 372;
 const PIVOT = [172, 528];
 const MAX_SHIFT = 55;
-const SET = [tugPoses.yellow, tugPoses.pink];
 const POSES: PoseName[] = ['pull', 'dragged', 'win', 'lose'];
+const POSE_SCALE = CAST_SCALE;
 const ROPE_COLOR = '#b98c5f';
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 type Burst = { kind: 'yank' | 'slip'; who: 0 | 1; t0: number };
 
-export default function TugStage({ total, p1, p2, winner = null }: Props) {
+export default function TugStage({ left = 'yellow', right = 'white', total, p1, p2, winner = null }: Props) {
+  const SET = [cast[left], cast[right]];
+  const setRef = useRef(SET);
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const spriteRefs = useRef<(HTMLDivElement | null)[][]>([[], []]);
@@ -45,7 +49,8 @@ export default function TugStage({ total, p1, p2, winner = null }: Props) {
 
   useEffect(() => {
     propsRef.current = { total, p1, p2, winner };
-  }, [total, p1, p2, winner]);
+    setRef.current = [cast[left], cast[right]];
+  }, [total, p1, p2, winner, left, right]);
 
   // A right answer is a yank on the rope, a wrong answer is a slip.
   useEffect(() => {
@@ -127,7 +132,7 @@ export default function TugStage({ total, p1, p2, winner = null }: Props) {
       const ends: { x: number; y: number; w: number }[] = [];
       for (let i = 0; i < 2; i++) {
         const m = i === 0 ? 1 : -1;
-        const art = SET[i][names[i]];
+        const art = setRef.current[i][names[i]];
         const w = art.w * POSE_SCALE;
         const h = art.h * POSE_SCALE;
         let dx = smooth.current.shift;
@@ -159,7 +164,7 @@ export default function TugStage({ total, p1, p2, winner = null }: Props) {
         POSES.forEach((p, idx) => {
           const el = sprites[idx];
           if (!el) return;
-          const a = SET[i][p];
+          const a = setRef.current[i][p];
           const sw = a.w * POSE_SCALE;
           const sh = a.h * POSE_SCALE;
           el.style.transform = `translate(${PIVOT[i] + dx - sw / 2}px, ${GROUND - sh + dy}px) rotate(${rot}deg) scaleX(${m})`;
@@ -169,7 +174,7 @@ export default function TugStage({ total, p1, p2, winner = null }: Props) {
 
         // where the rope piece of this picture ends, on the stage
         if (art.rope) {
-          const lx = (art.rope.x - 0.5) * w * m;
+          const lx = 0.5 * w * m;
           const ly = -(1 - art.rope.y) * h;
           const r = (rot * Math.PI) / 180;
           ends.push({
@@ -235,13 +240,13 @@ export default function TugStage({ total, p1, p2, winner = null }: Props) {
       ref={wrapRef}
       role="img"
       aria-label={`${p1.name} ${p1.progress}/${total}, ${p2.name} ${p2.progress}/${total}`}
-      style={{ position: 'relative', width: '100%', aspectRatio: `${W} / ${H}`, overflow: 'hidden', borderRadius: '14px', background: '#14122b' }}
+      style={{ position: 'relative', width: '100%', aspectRatio: `${W} / ${H}`, overflow: 'hidden', borderRadius: '14px', background: '#000' }}
     >
       <div ref={stageRef} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0' }}>
         {/* backdrop */}
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 38%, #3b2a63 0%, #1d1840 55%, #100e24 100%)' }} />
-        <div style={{ position: 'absolute', left: W / 2 - 230, top: 14, width: 460, height: 460, borderRadius: '50%', border: '3px solid rgba(255,150,60,0.35)', boxShadow: '0 0 40px rgba(255,140,40,0.25), inset 0 0 40px rgba(255,140,40,0.15)' }} />
-        <div style={{ position: 'absolute', left: 0, right: 0, top: GROUND - 14, bottom: 0, background: 'linear-gradient(#2a2147, #130f27)' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 100%, rgba(255,150,60,0.16), rgba(0,0,0,0) 62%)' }} />
+        <div style={{ position: 'absolute', left: W / 2 - 230, top: 14, width: 460, height: 460, borderRadius: '50%', border: '2px solid rgba(255,150,60,0.28)', boxShadow: '0 0 40px rgba(255,140,40,0.2), inset 0 0 40px rgba(255,140,40,0.1)' }} />
+        <div style={{ position: 'absolute', left: 0, right: 0, top: GROUND - 14, bottom: 0, background: '#050505' }} />
         <div style={{ position: 'absolute', left: W / 2 - 280, top: GROUND - 16, width: 560, height: 30, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,160,70,0.5), rgba(255,160,70,0) 70%)' }} />
         <div style={{ position: 'absolute', left: W / 2 - 1.5, top: GROUND - 18, width: 3, height: 40, background: 'rgba(255,255,255,0.55)' }} />
 
@@ -278,7 +283,7 @@ export default function TugStage({ total, p1, p2, winner = null }: Props) {
         {sides.map((s, i) => (
           <div
             key={i}
-            style={{ position: 'absolute', top: 12, [i === 0 ? 'left' : 'right']: 14, maxWidth: 250, padding: '6px 12px', borderRadius: 10, background: 'rgba(10,8,30,0.7)', border: `1px solid ${i === 0 ? '#ffc93c' : '#ff4f8b'}`, color: '#fff', fontSize: 14, lineHeight: 1.3, textAlign: i === 0 ? 'left' : 'right' }}
+            style={{ position: 'absolute', top: 12, [i === 0 ? 'left' : 'right']: 14, maxWidth: 250, padding: '6px 12px', borderRadius: 10, background: 'rgba(0,0,0,0.75)', border: `1px solid ${CHARACTER_COLORS[i === 0 ? left : right]}`, color: '#fff', fontSize: 14, lineHeight: 1.3, textAlign: i === 0 ? 'left' : 'right' }}
           >
             <div style={{ fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.name}</div>
             <div style={{ opacity: 0.85, fontSize: 12.5 }}>{s.progress}/{total}</div>

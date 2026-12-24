@@ -99,7 +99,7 @@ const css = `
 .sh-error{font-size:14px;color:var(--kumkum);margin-bottom:12px}
 .sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
 .sh-card{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
-.sh-art{display:flex;align-items:flex-end;justify-content:center;height:300px;padding-top:14px;background:radial-gradient(ellipse at 50% 35%,#3b2a63,#161233)}
+.sh-art{display:flex;align-items:flex-end;justify-content:center;height:300px;padding-top:14px;background:radial-gradient(ellipse at 50% 35%,#1a1230,#000)}
 .sh-art img{max-height:100%;max-width:90%;width:auto;height:auto;object-fit:contain}
 .sh-body{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px}
 .sh-name{font-size:18px;color:var(--indigo);margin:0}

@@ -19,7 +19,7 @@ const W = 700;
 const H = 400;
 const GROUND = 372;
 const FIG_H = 330;
-const CHARS = [arenaCharacters.orange, arenaCharacters.pink];
+const CHARS = [arenaCharacters.orange, arenaCharacters.white];
 
 type Pose = { x: number; y: number; rot: number; sc: number };
 type Ev = { kind: 'slap' | 'yank' | 'slip' | 'cheer'; who: 0 | 1; t0: number };

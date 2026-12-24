@@ -1,0 +1,422 @@
+{
+ "cast": {
+  "yellow": {
+   "idle": {
+    "file": "/arena/cast/yellow/idle.webp",
+    "w": 388,
+    "h": 757
+   },
+   "pull": {
+    "rope": {
+     "y": 0.295,
+     "w": 7.5,
+     "color": "#b4885d"
+    },
+    "file": "/arena/cast/yellow/pull.webp",
+    "w": 506,
+    "h": 680
+   },
+   "dragged": {
+    "rope": {
+     "y": 0.3376,
+     "w": 7.0,
+     "color": "#c89163"
+    },
+    "file": "/arena/cast/yellow/dragged.webp",
+    "w": 507,
+    "h": 604
+   },
+   "win": {
+    "file": "/arena/cast/yellow/win.webp",
+    "w": 454,
+    "h": 726
+   },
+   "lose": {
+    "file": "/arena/cast/yellow/lose.webp",
+    "w": 502,
+    "h": 567
+   },
+   "slap_windup": {
+    "file": "/arena/cast/yellow/slap_windup.webp",
+    "w": 452,
+    "h": 733
+   },
+   "slap_swing": {
+    "file": "/arena/cast/yellow/slap_swing.webp",
+    "w": 490,
+    "h": 730
+   },
+   "slapped": {
+    "file": "/arena/cast/yellow/slapped.webp",
+    "w": 464,
+    "h": 725
+   },
+   "dizzy": {
+    "file": "/arena/cast/yellow/dizzy.webp",
+    "w": 482,
+    "h": 732
+   },
+   "kick": {
+    "file": "/arena/cast/yellow/kick.webp",
+    "w": 502,
+    "h": 704
+   },
+   "knocked_back": {
+    "file": "/arena/cast/yellow/knocked_back.webp",
+    "w": 500,
+    "h": 734
+   },
+   "fall": {
+    "file": "/arena/cast/yellow/fall.webp",
+    "w": 694,
+    "h": 458
+   }
+  },
+  "white": {
+   "pull": {
+    "rope": {
+     "y": 0.2742,
+     "w": 6.8,
+     "color": "#c6a580"
+    },
+    "file": "/arena/cast/white/pull.webp",
+    "w": 486,
+    "h": 656
+   },
+   "dragged": {
+    "rope": {
+     "y": 0.3298,
+     "w": 6.4,
+     "color": "#ccaa84"
+    },
+    "file": "/arena/cast/white/dragged.webp",
+    "w": 512,
+    "h": 562
+   },
+   "win": {
+    "file": "/arena/cast/white/win.webp",
+    "w": 382,
+    "h": 684
+   },
+   "lose": {
+    "file": "/arena/cast/white/lose.webp",
+    "w": 486,
+    "h": 618
+   },
+   "slap_windup": {
+    "file": "/arena/cast/white/slap_windup.webp",
+    "w": 470,
+    "h": 734
+   },
+   "slap_swing": {
+    "file": "/arena/cast/white/slap_swing.webp",
+    "w": 482,
+    "h": 733
+   },
+   "slapped": {
+    "file": "/arena/cast/white/slapped.webp",
+    "w": 470,
+    "h": 738
+   },
+   "dizzy": {
+    "file": "/arena/cast/white/dizzy.webp",
+    "w": 470,
+    "h": 716
+   },
+   "kick": {
+    "file": "/arena/cast/white/kick.webp",
+    "w": 500,
+    "h": 696
+   },
+   "knocked_back": {
+    "file": "/arena/cast/white/knocked_back.webp",
+    "w": 506,
+    "h": 724
+   },
+   "fall": {
+    "file": "/arena/cast/white/fall.webp",
+    "w": 585,
+    "h": 586
+   },
+   "idle": {
+    "file": "/arena/cast/white/win.webp",
+    "w": 382,
+    "h": 684
+   }
+  },
+  "fan": {
+   "idle": {
+    "file": "/arena/cast/fan/idle.webp",
+    "w": 404,
+    "h": 747
+   },
+   "pull": {
+    "rope": {
+     "y": 0.2891,
+     "w": 5.5,
+     "color": "#b67553"
+    },
+    "file": "/arena/cast/fan/pull.webp",
+    "w": 486,
+    "h": 626
+   },
+   "dragged": {
+    "rope": {
+     "y": 0.3152,
+     "w": 5.3,
+     "color": "#bb7e56"
+    },
+    "file": "/arena/cast/fan/dragged.webp",
+    "w": 508,
+    "h": 464
+   },
+   "win": {
+    "file": "/arena/cast/fan/win.webp",
+    "w": 397,
+    "h": 626
+   },
+   "lose": {
+    "file": "/arena/cast/fan/lose.webp",
+    "w": 493,
+    "h": 510
+   },
+   "slap_windup": {
+    "file": "/arena/cast/fan/slap_windup.webp",
+    "w": 471,
+    "h": 718
+   },
+   "slap_swing": {
+    "file": "/arena/cast/fan/slap_swing.webp",
+    "w": 490,
+    "h": 716
+   },
+   "slapped": {
+    "file": "/arena/cast/fan/slapped.webp",
+    "w": 456,
+    "h": 721
+   },
+   "dizzy": {
+    "file": "/arena/cast/fan/dizzy.webp",
+    "w": 418,
+    "h": 726
+   },
+   "kick": {
+    "file": "/arena/cast/fan/kick.webp",
+    "w": 504,
+    "h": 675
+   },
+   "knocked_back": {
+    "file": "/arena/cast/fan/knocked_back.webp",
+    "w": 466,
+    "h": 670
+   },
+   "fall": {
+    "file": "/arena/cast/fan/fall.webp",
+    "w": 590,
+    "h": 576
+   }
+  },
+  "robot": {
+   "idle": {
+    "file": "/arena/cast/robot/idle.webp",
+    "w": 326,
+    "h": 744
+   },
+   "pull": {
+    "rope": {
+     "y": 0.3364,
+     "w": 6.6,
+     "color": "#a27a5d"
+    },
+    "file": "/arena/cast/robot/pull.webp",
+    "w": 494,
+    "h": 567
+   },
+   "dragged": {
+    "rope": {
+     "y": 0.3537,
+     "w": 6.2,
+     "color": "#a97f60"
+    },
+    "file": "/arena/cast/robot/dragged.webp",
+    "w": 512,
+    "h": 430
+   },
+   "win": {
+    "file": "/arena/cast/robot/win.webp",
+    "w": 393,
+    "h": 570
+   },
+   "lose": {
+    "file": "/arena/cast/robot/lose.webp",
+    "w": 478,
+    "h": 466
+   },
+   "slap_windup": {
+    "file": "/arena/cast/robot/slap_windup.webp",
+    "w": 484,
+    "h": 621
+   },
+   "slap_swing": {
+    "file": "/arena/cast/robot/slap_swing.webp",
+    "w": 485,
+    "h": 602
+   },
+   "slapped": {
+    "file": "/arena/cast/robot/slapped.webp",
+    "w": 480,
+    "h": 628
+   },
+   "dizzy": {
+    "file": "/arena/cast/robot/dizzy.webp",
+    "w": 482,
+    "h": 602
+   },
+   "kick": {
+    "file": "/arena/cast/robot/kick.webp",
+    "w": 496,
+    "h": 586
+   },
+   "knocked_back": {
+    "file": "/arena/cast/robot/knocked_back.webp",
+    "w": 481,
+    "h": 566
+   },
+   "fall": {
+    "file": "/arena/cast/robot/fall.webp",
+    "w": 488,
+    "h": 458
+   }
+  }
+ },
+ "pairs": {
+  "robot-fan": {
+   "clinch": {
+    "file": "/arena/cast/pairs/robot-fan/clinch.webp",
+    "w": 679,
+    "h": 800,
+    "card": false
+   },
+   "throw_fan": {
+    "file": "/arena/cast/pairs/robot-fan/throw_fan.webp",
+    "w": 518,
+    "h": 800,
+    "card": false
+   },
+   "throw_robot": {
+    "file": "/arena/cast/pairs/robot-fan/throw_robot.webp",
+    "w": 539,
+    "h": 800,
+    "card": false
+   },
+   "win_fan": {
+    "file": "/arena/cast/pairs/robot-fan/win_fan.webp",
+    "w": 800,
+    "h": 601,
+    "card": false
+   },
+   "win_robot": {
+    "file": "/arena/cast/pairs/robot-fan/win_robot.webp",
+    "w": 800,
+    "h": 593,
+    "card": false
+   }
+  },
+  "robot-white": {
+   "clinch": {
+    "file": "/arena/cast/pairs/robot-white/clinch.webp",
+    "w": 635,
+    "h": 800,
+    "card": false
+   },
+   "throw_robot": {
+    "file": "/arena/cast/pairs/robot-white/throw_robot.webp",
+    "w": 605,
+    "h": 800,
+    "card": false
+   },
+   "throw_white": {
+    "file": "/arena/cast/pairs/robot-white/throw_white.webp",
+    "w": 610,
+    "h": 800,
+    "card": false
+   },
+   "win_robot": {
+    "file": "/arena/cast/pairs/robot-white/win_robot.webp",
+    "w": 800,
+    "h": 598,
+    "card": false
+   },
+   "win_white": {
+    "file": "/arena/cast/pairs/robot-white/win_white.webp",
+    "w": 540,
+    "h": 810,
+    "card": true
+   }
+  },
+  "robot-yellow": {
+   "clinch": {
+    "file": "/arena/cast/pairs/robot-yellow/clinch.webp",
+    "w": 673,
+    "h": 800,
+    "card": false
+   },
+   "throw_robot": {
+    "file": "/arena/cast/pairs/robot-yellow/throw_robot.webp",
+    "w": 800,
+    "h": 637,
+    "card": false
+   },
+   "throw_yellow": {
+    "file": "/arena/cast/pairs/robot-yellow/throw_yellow.webp",
+    "w": 800,
+    "h": 641,
+    "card": false
+   },
+   "win_robot": {
+    "file": "/arena/cast/pairs/robot-yellow/win_robot.webp",
+    "w": 549,
+    "h": 800,
+    "card": false
+   },
+   "win_yellow": {
+    "file": "/arena/cast/pairs/robot-yellow/win_yellow.webp",
+    "w": 533,
+    "h": 800,
+    "card": false
+   }
+  },
+  "white-yellow": {
+   "clinch": {
+    "file": "/arena/cast/pairs/white-yellow/clinch.webp",
+    "w": 593,
+    "h": 800,
+    "card": false
+   },
+   "throw_white": {
+    "file": "/arena/cast/pairs/white-yellow/throw_white.webp",
+    "w": 540,
+    "h": 810,
+    "card": true
+   },
+   "throw_yellow": {
+    "file": "/arena/cast/pairs/white-yellow/throw_yellow.webp",
+    "w": 540,
+    "h": 810,
+    "card": true
+   },
+   "win_white": {
+    "file": "/arena/cast/pairs/white-yellow/win_white.webp",
+    "w": 800,
+    "h": 596,
+    "card": false
+   },
+   "win_yellow": {
+    "file": "/arena/cast/pairs/white-yellow/win_yellow.webp",
+    "w": 800,
+    "h": 599,
+    "card": false
+   }
+  }
+ }
+}

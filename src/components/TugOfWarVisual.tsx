@@ -1,8 +1,11 @@
 'use client';
 
 import TugStage from '@/components/TugStage';
+import type { CharId } from '@/data/arenaCast';
 
 export default function TugOfWarVisual({
+  left,
+  right,
   player1Progress,
   player2Progress,
   totalQuestions,
@@ -12,6 +15,8 @@ export default function TugOfWarVisual({
   player2Wrong = 0,
   winner = null,
 }: {
+  left?: CharId;
+  right?: CharId;
   player1Progress: number;
   player2Progress: number;
   totalQuestions: number;
@@ -23,6 +28,8 @@ export default function TugOfWarVisual({
 }) {
   return (
     <TugStage
+      left={left}
+      right={right}
       total={totalQuestions}
       p1={{ name: player1Name, progress: player1Progress, wrong: player1Wrong }}
       p2={{ name: player2Name, progress: player2Progress, wrong: player2Wrong }}

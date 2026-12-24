@@ -1,8 +1,8 @@
-// The two Arena characters (AI-generated illustrations, not real people).
+// The Arena characters for the slap mode (AI-generated illustrations, not real people).
 // All positions are fractions of the picture, so the pictures can be swapped for new ones of any size.
 
 export type ArenaCharacter = {
-  id: 'orange' | 'pink';
+  id: 'orange' | 'pink' | 'white';
   image: string;
   imgW: number;
   imgH: number;
@@ -15,7 +15,7 @@ export type ArenaCharacter = {
   head: { x: number; y: number };
 };
 
-export const arenaCharacters: Record<'orange' | 'pink', ArenaCharacter> = {
+export const arenaCharacters: Record<'orange' | 'pink' | 'white', ArenaCharacter> = {
   orange: {
     id: 'orange',
     image: '/arena/char-orange.webp',
@@ -33,6 +33,17 @@ export const arenaCharacters: Record<'orange' | 'pink', ArenaCharacter> = {
     imgH: 742,
     rel: 0.977,
     hand: { image: '/arena/hand-pink.webp', x: 0.1738, y: 0.3489, w: 0.5215, h: 0.1084 },
+    cheek: { x: 0.5971, y: 0.1165 },
+    head: { x: 0.501, y: 0.0949 },
+  },
+  // The white saree look: the same woman as pink, with a white saree.
+  white: {
+    id: 'white',
+    image: '/arena/char-white.webp',
+    imgW: 246,
+    imgH: 742,
+    rel: 0.977,
+    hand: { image: '/arena/hand-white.webp', x: 0.1738, y: 0.3489, w: 0.5215, h: 0.1084 },
     cheek: { x: 0.5971, y: 0.1165 },
     head: { x: 0.501, y: 0.0949 },
   },
