@@ -26,6 +26,7 @@ import { irPack } from './sharedIR';
 import { securityPack } from './sharedSecurity';
 import { societyPack } from './sharedSociety';
 import { physicalGeographyPack } from './sharedPhysicalGeography';
+import { humanGeographyPack } from './sharedHumanGeography';
 
 // A pack can carry its own topic tags (ids to topic keys). Older packs are tagged in contentTags.ts.
 export type PackTags = {
@@ -64,6 +65,7 @@ const packs: RegisteredPack[] = [
   { category: 'security', pack: securityPack },
   { category: 'society', pack: societyPack },
   { category: 'geography', pack: physicalGeographyPack },
+  { category: 'geography', pack: humanGeographyPack },
 ];
 
 export function getRegisteredPacks(): ContentPack[] {

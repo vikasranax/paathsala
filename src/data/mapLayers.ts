@@ -110,3 +110,28 @@ export const mapGroups: MapGroup[] = [
     ],
   },
 ];
+
+mapGroups.push(
+  {
+    id: 'transport',
+    label: 'Transport',
+    blurb: 'Ports, highways and freight corridors.',
+    items: [
+      { id: 'major-ports', label: 'Major ports', states: ['gj', 'mh', 'ga', 'ka', 'kl', 'tn', 'ap', 'od', 'wb'], note: 'Kandla, Mumbai, Jawaharlal Nehru, Mormugao, New Mangalore, Cochin, Chennai, Kamarajar, V.O. Chidambaranar, Visakhapatnam, Paradip and Kolkata.' },
+      { id: 'golden-quadrilateral', label: 'Golden Quadrilateral', states: ['dl', 'hr', 'rj', 'gj', 'mh', 'ka', 'tn', 'ap', 'od', 'wb', 'jh', 'br', 'up'], note: 'The highway loop joining Delhi, Mumbai, Chennai and Kolkata.' },
+      { id: 'western-dfc', label: 'Western freight corridor', states: ['up', 'hr', 'rj', 'gj', 'mh'], note: 'Runs from Dadri in Uttar Pradesh to Jawaharlal Nehru Port.' },
+      { id: 'eastern-dfc', label: 'Eastern freight corridor', states: ['pb', 'hr', 'up', 'br'], note: 'Runs from Ludhiana in Punjab to Sonnagar in Bihar.' },
+    ],
+  },
+  {
+    id: 'population',
+    label: 'Population (2011)',
+    blurb: 'Leading states in Census 2011. A star marks the first.',
+    items: [
+      { id: 'most-populous', label: 'Most people', states: ['up', 'mh', 'br', 'wb'], leaders: ['up'], note: 'Uttar Pradesh, Maharashtra, Bihar and West Bengal, in that order.' },
+      { id: 'densest', label: 'Highest density', states: ['br', 'wb', 'kl', 'up'], leaders: ['br'], note: 'Bihar, West Bengal, Kerala and Uttar Pradesh.' },
+      { id: 'urban', label: 'Most urbanised', states: ['ga', 'mz', 'tn', 'kl'], leaders: ['ga'], note: 'Goa, Mizoram, Tamil Nadu and Kerala.' },
+      { id: 'literacy', label: 'Highest literacy', states: ['kl', 'mz', 'ga', 'tr'], leaders: ['kl'], note: 'Kerala, Mizoram, Goa and Tripura.' },
+    ],
+  },
+);
