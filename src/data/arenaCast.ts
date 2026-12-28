@@ -58,8 +58,8 @@ export function findPair(a: CharId, b: CharId): PairSet | undefined {
 }
 
 export const CHARACTER_NAMES: Record<CharId, string> = {
-  yellow: 'Yellow Salwar',
-  white: 'White Saree',
+  yellow: 'K Kaur',
+  white: 'Aunt A',
   robot: 'Nova Bot',
   fan: 'Dragon Fan',
 };

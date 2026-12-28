@@ -19,14 +19,14 @@ export type ShopCharacter = {
 };
 
 export const characters: ShopCharacter[] = [
-  { id: 'yellow', name: 'Yellow Salwar', tagline: 'Sunny, quick and a little cheeky.', portrait: '/arena/cast/yellow/idle.webp', priceInr: 29, free: false, onSale: false, posesReady: true },
-  { id: 'white', name: 'White Saree', tagline: 'Calm, strong and never gives up.', portrait: '/arena/cast/white/win.webp', priceInr: 29, free: false, onSale: false, posesReady: true },
+  { id: 'yellow', name: 'K Kaur', tagline: 'Sunny, quick and a little cheeky.', portrait: '/arena/cast/yellow/idle.webp', priceInr: 299, free: false, onSale: false, posesReady: true },
+  { id: 'white', name: 'Aunt A', tagline: 'Calm, strong and never gives up.', portrait: '/arena/cast/white/idle.webp', priceInr: 299, free: false, onSale: false, posesReady: true },
   { id: 'robot', name: 'Nova Bot', tagline: 'A friendly fighter made of metal.', portrait: '/arena/cast/robot/idle.webp', priceInr: 49, free: false, onSale: false, posesReady: true },
-  { id: 'fan', name: 'Dragon Fan', tagline: 'Fast hands and a dragon fan.', portrait: '/arena/cast/fan/idle.webp', priceInr: 49, free: false, onSale: false, posesReady: true },
+  { id: 'fan', name: 'Dragon Fan', tagline: 'Fast hands and a dragon fan.', portrait: '/arena/cast/fan/idle.webp', priceInr: 349, free: false, onSale: false, posesReady: true },
 ];
 
 /** What a match shows when a student has not chosen or does not own a character. */
-export const DEFAULT_CHARACTER: CharacterId = 'yellow';
+export const DEFAULT_CHARACTER: CharacterId = 'robot';
 export const freeCharacterIds: CharacterId[] = characters.filter((c) => c.free).map((c) => c.id);
 
 export function characterById(id: string): ShopCharacter | undefined {
