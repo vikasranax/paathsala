@@ -11,7 +11,7 @@ async function handler(req: Request) {
   let { data: profile } = await admin.from('profiles').select('*').eq('id', user.id).single();
 
   if (!profile) {
-    const fallbackName = user.email?.split('@')[0] || 'Student';
+    const fallbackName = 'Student';
     const { data: created } = await admin.from('profiles').insert({ id: user.id, display_name: fallbackName }).select().single();
     profile = created;
   }

@@ -13,10 +13,10 @@ export async function getAuthenticatedUser(req: Request): Promise<User | null> {
 }
 
 /** The player's name comes from their profile, never from the request. */
-export async function getDisplayName(userId: string, email?: string | null): Promise<string> {
+export async function getDisplayName(userId: string): Promise<string> {
   const { data } = await getSupabaseAdmin().from('profiles').select('display_name').eq('id', userId).maybeSingle();
   const name = typeof data?.display_name === 'string' ? data.display_name.trim() : '';
-  return (name || email?.split('@')[0] || 'Student').slice(0, 40);
+  return (name || 'Student').slice(0, 40);
 }
 
 export function jsonError(message: string, status: number) {

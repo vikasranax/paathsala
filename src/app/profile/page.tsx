@@ -32,6 +32,7 @@ export default function ProfilePage() {
   const [bannerId, setBannerId] = useState('marigold');
   const [bio, setBio] = useState('');
   const [city, setCity] = useState('');
+  const [contactLoaded, setContactLoaded] = useState(false);
   const [contactEmail, setContactEmail] = useState('');
   const [showCity, setShowCity] = useState(false);
   const [showEmail, setShowEmail] = useState(false);
@@ -64,7 +65,7 @@ export default function ProfilePage() {
 
       let profile = await getProfile(session.user.id);
       if (!profile) {
-        const fallbackName = session.user.email?.split('@')[0] || 'Student';
+        const fallbackName = 'Student';
         await supabase.from('profiles').insert({ id: session.user.id, display_name: fallbackName });
         profile = await getProfile(session.user.id);
       }
@@ -75,8 +76,9 @@ export default function ProfilePage() {
         setBannerId(profile.banner_id ?? 'marigold');
         setBio(profile.bio ?? '');
         const contact = await getOwnContact();
-        setCity(contact.city);
-        setContactEmail(contact.contactEmail);
+        setContactLoaded(contact !== null);
+        setCity(contact?.city ?? '');
+        setContactEmail(contact?.contactEmail ?? '');
         setShowCity(profile.show_city ?? false);
         setShowEmail(profile.show_email ?? false);
         setStreak(profile.streak_count ?? 0);
@@ -238,6 +240,7 @@ export default function ProfilePage() {
       {settingsOpen && userId && (
         <SettingsModal
           userId={userId}
+          contactLoaded={contactLoaded}
           initial={{ displayName, bio, city, contactEmail, showCity, showEmail, onLeaderboard }}
           onClose={() => setSettingsOpen(false)}
           onSaved={(updates) => {

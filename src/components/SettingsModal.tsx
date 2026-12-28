@@ -7,6 +7,7 @@ import ToggleSwitch from './ToggleSwitch';
 
 type Props = {
   userId: string;
+  contactLoaded: boolean;
   initial: {
     displayName: string;
     bio: string;
@@ -20,7 +21,7 @@ type Props = {
   onSaved: (updates: Partial<Props['initial']>) => void;
 };
 
-export default function SettingsModal({ userId, initial, onClose, onSaved }: Props) {
+export default function SettingsModal({ userId, contactLoaded, initial, onClose, onSaved }: Props) {
   const [displayName, setDisplayName] = useState(initial.displayName);
   const [bio, setBio] = useState(initial.bio);
   const [city, setCity] = useState(initial.city);
@@ -29,6 +30,7 @@ export default function SettingsModal({ userId, initial, onClose, onSaved }: Pro
   const [showEmail, setShowEmail] = useState(initial.showEmail);
   const [onLeaderboard, setOnLeaderboard] = useState(initial.onLeaderboard);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -39,19 +41,25 @@ export default function SettingsModal({ userId, initial, onClose, onSaved }: Pro
 
   async function handleSave() {
     setSaving(true);
-    await supabase
+    setError('');
+    const { error: saveError } = await supabase
       .from('profiles')
       .update({
         display_name: displayName.trim() || initial.displayName,
         bio,
-        city,
-        contact_email: contactEmail,
+        // Left out when not loaded, so a blank box never overwrites them.
+        ...(contactLoaded ? { city, contact_email: contactEmail } : {}),
         show_city: showCity,
         show_email: showEmail,
         show_on_leaderboard: onLeaderboard,
       })
       .eq('id', userId);
     setSaving(false);
+    if (saveError) {
+      console.error('settings save error:', saveError);
+      setError('Could not save. Please try again.');
+      return;
+    }
     onSaved({ displayName: displayName.trim() || initial.displayName, bio, city, contactEmail, showCity, showEmail, onLeaderboard });
     onClose();
   }
@@ -92,6 +100,7 @@ export default function SettingsModal({ userId, initial, onClose, onSaved }: Pro
         <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>City</label>
         <input
           value={city}
+          disabled={!contactLoaded}
           onChange={(e) => setCity(e.target.value)}
           style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', background: 'var(--paper)', color: 'var(--ink)', marginBottom: '10px' }}
         />
@@ -100,12 +109,15 @@ export default function SettingsModal({ userId, initial, onClose, onSaved }: Pro
         <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Contact email</label>
         <input
           value={contactEmail}
+          disabled={!contactLoaded}
           onChange={(e) => setContactEmail(e.target.value)}
           style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', background: 'var(--paper)', color: 'var(--ink)', marginBottom: '10px' }}
         />
         <ToggleSwitch checked={showEmail} onChange={setShowEmail} label="Email visibility" />
 
         <ToggleSwitch checked={onLeaderboard} onChange={setOnLeaderboard} label="Leaderboard visibility" />
+        {!contactLoaded && <p style={{ color: 'var(--kumkum)', fontSize: '13px' }}>City and email could not be loaded. Reload the page to edit them.</p>}
+        {error && <p role="alert" style={{ color: 'var(--kumkum)', fontSize: '13px' }}>{error}</p>}
 
         <button
           onClick={handleSave}

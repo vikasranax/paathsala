@@ -23,7 +23,7 @@ async function handler(req: Request) {
   if (match.player1_id === user.id) return jsonError('You created this match. Waiting for an opponent.', 409);
   if (match.player2_id && match.player2_id !== user.id) return jsonError('Someone has already joined this match.', 409);
 
-  const displayName = await getDisplayName(user.id, user.email);
+  const displayName = await getDisplayName(user.id);
 
   // Conditional update: only one player can win the race to join.
   const { data: updated, error } = await admin

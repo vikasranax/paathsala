@@ -36,7 +36,7 @@ async function handler(req: Request) {
   const correctIndexes = questions.map((q) => q.correctIndex);
 
   const admin = getSupabaseAdmin();
-  const userName = await getDisplayName(user.id, user.email);
+  const userName = await getDisplayName(user.id);
 
   // One open challenge per player: a new one cancels any older waiting challenge.
   await admin.from('arena_matches').update({ status: 'finished', winner_id: null }).eq('player1_id', user.id).eq('status', 'waiting');

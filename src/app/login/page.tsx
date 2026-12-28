@@ -55,7 +55,7 @@ export default function LoginPage() {
     const { data: existing } = await supabase.from('profiles').select('id').eq('id', data.user.id).single();
 
     if (!existing) {
-      const fallbackName = name.trim() || email.split('@')[0] || 'Student';
+      const fallbackName = name.trim() || 'Student';
       const { error: insertError } = await supabase.from('profiles').insert({
         id: data.user.id,
         display_name: fallbackName,

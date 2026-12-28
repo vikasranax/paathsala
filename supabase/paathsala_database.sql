@@ -339,18 +339,6 @@ end $$;
 
 notify pgrst, 'reload schema';
 
--- ---------- 9. Result: this is the table you should see at the bottom ----------
-select
-  (select count(*) from information_schema.tables
-   where table_schema = 'public'
-     and table_name in ('profiles', 'forum_posts', 'forum_upvotes', 'resources',
-                        'forum_reports', 'arena_matches', 'arena_answer_keys')) as tables_expected_7,
-  exists (select 1 from pg_proc where proname = 'arena_record_answer') as arena_function_expected_true,
-  exists (select 1 from pg_trigger where tgname = 'protect_profile_columns') as admin_guard_expected_true,
-  not has_table_privilege('authenticated', 'public.arena_matches', 'UPDATE') as lockdown_is_on;
-
--- First time on a brand-new database only: make yourself the admin (use your own user id):
--- update public.profiles set is_admin = true where id = 'PASTE-YOUR-USER-ID-HERE';
 
 -- ============================================================
 --  Character shop: who owns which Arena character.
@@ -374,3 +362,18 @@ drop policy if exists "Users can see their own characters" on public.user_charac
 create policy "Users can see their own characters" on public.user_characters for select using (auth.uid() = user_id);
 revoke all on public.user_characters from anon;
 revoke insert, update, delete on public.user_characters from authenticated;
+
+-- ---------- 9. Result: this is the table you should see at the bottom ----------
+select
+  (select count(*) from information_schema.tables
+   where table_schema = 'public'
+     and table_name in ('profiles', 'forum_posts', 'forum_upvotes', 'resources',
+                        'forum_reports', 'arena_matches', 'arena_answer_keys', 'user_characters')) as tables_expected_8,
+  exists (select 1 from pg_proc where proname = 'arena_record_answer') as arena_function_expected_true,
+  exists (select 1 from pg_trigger where tgname = 'protect_profile_columns') as admin_guard_expected_true,
+  not has_table_privilege('authenticated', 'public.arena_matches', 'UPDATE') as lockdown_is_on,
+  not (has_column_privilege('anon', 'public.profiles', 'city', 'SELECT')
+       or has_column_privilege('anon', 'public.profiles', 'contact_email', 'SELECT')) as city_email_private;
+
+-- First time on a brand-new database only: make yourself the admin (use your own user id):
+-- update public.profiles set is_admin = true where id = 'PASTE-YOUR-USER-ID-HERE';
