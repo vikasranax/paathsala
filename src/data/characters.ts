@@ -10,7 +10,7 @@ export type ShopCharacter = {
   portrait: string;
   /** Placeholder prices in rupees. The real price is set when payments go live. */
   priceInr: number;
-  /** Free characters belong to every student. None are free for now. */
+  /** Free characters belong to every student. Nova Bot is free. */
   free: boolean;
   /** Turn this on only when payments work. */
   onSale: boolean;
@@ -21,7 +21,7 @@ export type ShopCharacter = {
 export const characters: ShopCharacter[] = [
   { id: 'yellow', name: 'K Kaur', tagline: 'Sunny, quick and a little cheeky.', portrait: '/arena/cast/yellow/idle.webp', priceInr: 299, free: false, onSale: false, posesReady: true },
   { id: 'white', name: 'Aunt A', tagline: 'Calm, strong and never gives up.', portrait: '/arena/cast/white/idle.webp', priceInr: 299, free: false, onSale: false, posesReady: true },
-  { id: 'robot', name: 'Nova Bot', tagline: 'A friendly fighter made of metal.', portrait: '/arena/cast/robot/idle.webp', priceInr: 49, free: false, onSale: false, posesReady: true },
+  { id: 'robot', name: 'Nova Bot', tagline: 'A friendly fighter made of metal.', portrait: '/arena/cast/robot/idle.webp', priceInr: 0, free: true, onSale: false, posesReady: true },
   { id: 'fan', name: 'Dragon Fan', tagline: 'Fast hands and a dragon fan.', portrait: '/arena/cast/fan/idle.webp', priceInr: 349, free: false, onSale: false, posesReady: true },
 ];
 
@@ -31,4 +31,19 @@ export const freeCharacterIds: CharacterId[] = characters.filter((c) => c.free).
 
 export function characterById(id: string): ShopCharacter | undefined {
   return characters.find((c) => c.id === id);
+}
+
+/** When both players picked the same character, each player sees the opponent as Nova Bot. */
+export function matchFighters(
+  picked: { p1: CharacterId; p2: CharacterId } | null,
+  viewer: 'p1' | 'p2' | null,
+): { left: CharacterId; right: CharacterId; note: string } {
+  if (!picked) return { left: DEFAULT_CHARACTER, right: DEFAULT_CHARACTER, note: '' };
+  if (picked.p1 !== picked.p2) return { left: picked.p1, right: picked.p2, note: '' };
+  const note = viewer
+    ? 'Same fighter picked, so your opponent appears as Nova Bot.'
+    : 'Same fighter picked, so Nova Bot stands in on one side.';
+  return viewer === 'p2'
+    ? { left: DEFAULT_CHARACTER, right: picked.p2, note }
+    : { left: picked.p1, right: DEFAULT_CHARACTER, note };
 }

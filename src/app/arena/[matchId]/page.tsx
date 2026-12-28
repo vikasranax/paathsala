@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { joinMatch, submitAnswer, forfeitMatch, timeoutMatch, type ArenaMatchRow } from '@/lib/arena';
 import TugOfWarVisual from '@/components/TugOfWarVisual';
+import { useMatchFighters } from '@/lib/useMatchFighters';
 import { Copy } from 'lucide-react';
 
 type LastAnswer = {
@@ -27,6 +28,7 @@ export default function ArenaMatchPage() {
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [answerError, setAnswerError] = useState('');
   const [loading, setLoading] = useState(true);
+  const fighters = useMatchFighters(params.matchId, match?.player2_id, userId, match?.player1_id);
 
   useEffect(() => {
     async function init() {
@@ -233,7 +235,7 @@ export default function ArenaMatchPage() {
         <h1 className="font-display text-2xl mb-4" style={{ color: 'var(--indigo)' }}>
           {isSpectator ? 'Match finished' : isDraw ? "Time's up. It's a draw" : won ? 'You won!' : 'Better luck next time'}
         </h1>
-        <TugOfWarVisual
+        <TugOfWarVisual {...fighters}
           player1Progress={match.player1_progress}
           player2Progress={match.player2_progress}
           totalQuestions={match.questions.length}
@@ -254,7 +256,7 @@ export default function ArenaMatchPage() {
         <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginBottom: '20px' }}>
           Waiting for your opponent to finish or for time to run out...
         </p>
-        <TugOfWarVisual
+        <TugOfWarVisual {...fighters}
           player1Progress={match.player1_progress}
           player2Progress={match.player2_progress}
           totalQuestions={match.questions.length}
@@ -291,7 +293,7 @@ export default function ArenaMatchPage() {
         </button>
       )}
 
-      <TugOfWarVisual
+      <TugOfWarVisual {...fighters}
         player1Progress={match.player1_progress}
         player2Progress={match.player2_progress}
         totalQuestions={match.questions.length}

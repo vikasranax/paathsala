@@ -6,6 +6,7 @@ import type { CharId } from '@/data/arenaCast';
 export default function TugOfWarVisual({
   left,
   right,
+  note,
   player1Progress,
   player2Progress,
   totalQuestions,
@@ -17,6 +18,7 @@ export default function TugOfWarVisual({
 }: {
   left?: CharId;
   right?: CharId;
+  note?: string;
   player1Progress: number;
   player2Progress: number;
   totalQuestions: number;
@@ -27,6 +29,7 @@ export default function TugOfWarVisual({
   winner?: 'p1' | 'p2' | 'draw' | null;
 }) {
   return (
+    <>
     <TugStage
       left={left}
       right={right}
@@ -35,5 +38,7 @@ export default function TugOfWarVisual({
       p2={{ name: player2Name, progress: player2Progress, wrong: player2Wrong }}
       winner={winner}
     />
+      {note && <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>{note}</p>}
+    </>
   );
 }
