@@ -8,6 +8,7 @@ import { saveAttempt, TopicResult } from '@/lib/mockAttempts';
 import { supabase } from '@/lib/supabase';
 import { completeToday } from '@/lib/streak';
 import LoginGate from '@/components/LoginGate';
+import ExamRunner from '@/components/ExamRunner';
 import { useLeaveConfirm } from '@/lib/useLeaveConfirm';
 import { incrementStat } from '@/lib/incrementStat';
 import { scoreMockTest } from '@/lib/scoreMockTest';
@@ -157,47 +158,22 @@ setSubmitted(true);
   const seconds = secondsLeft % 60;
 
   return (
-    <main style={{ padding: '48px', maxWidth: '620px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
-        <h1 className="font-display text-xl" style={{ color: 'var(--indigo)' }}>
-          {mock.name}
-        </h1>
-        <span className="font-display" style={{ color: 'var(--kumkum)', fontSize: '18px' }}>
-          {minutes}:{seconds.toString().padStart(2, '0')}
-        </span>
-      </div>
-
-      {questions.map((q, i) => (
-        <div key={q.id} style={{ marginBottom: '24px' }}>
-          <p style={{ marginBottom: '8px' }}>
-            {i + 1}. {q.text}
-          </p>
-          <div className="flex flex-col gap-2">
-            {q.options.map((opt, oi) => (
-              <button
-                key={oi}
-                onClick={() => selectAnswer(q.id, oi)}
-                style={{
-                  padding: '10px 14px',
-                  textAlign: 'left',
-                  border: '1px solid var(--border)',
-                  background: answers[q.id] === oi ? 'var(--marigold)' : 'var(--paper)',
-                  color: 'var(--ink)',
-                }}
-              >
-                {opt}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-
-      <button
-  onClick={handleSubmit}
-  style={{ padding: '12px 24px', background: 'var(--indigo)', color: 'var(--paper)', border: 'none' }}
->
-  {t('mockSubmit')}
-</button>
-    </main>
+    <ExamRunner
+      title={mock.name}
+      time={`${minutes}:${seconds.toString().padStart(2, '0')}`}
+      lowTime={secondsLeft <= 60}
+      questions={questions}
+      answers={answers}
+      onSelect={selectAnswer}
+      onClear={(id) =>
+        setAnswers((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        })
+      }
+      onSubmit={handleSubmit}
+      submitLabel={t('mockSubmit')}
+    />
   );
 }
