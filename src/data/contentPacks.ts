@@ -33,6 +33,9 @@ import { economySocialPack } from './sharedEconomySocial';
 import { reasoningSetsPack } from './sharedReasoningSets';
 import { quantNumbersPack } from './sharedQuantNumbers';
 import { csatPack } from './sharedCsat';
+import { current2026Pack } from './sharedCurrent2026';
+import { upscHistoryPack, upscPolityPack } from './sharedUpscHistoryPolity';
+import { upscEconomyPack, upscScienceGeoPack } from './sharedUpscEconomyScience';
 
 // A pack can carry its own topic tags (ids to topic keys). Older packs are tagged in contentTags.ts.
 export type PackTags = {
@@ -78,6 +81,11 @@ const packs: RegisteredPack[] = [
   { category: 'reasoning', pack: reasoningSetsPack },
   { category: 'maths', pack: quantNumbersPack },
   { category: 'reasoning', pack: csatPack },
+  { category: 'gk', pack: current2026Pack },
+  { category: 'history', pack: upscHistoryPack },
+  { category: 'polity', pack: upscPolityPack },
+  { category: 'economy', pack: upscEconomyPack },
+  { category: 'science', pack: upscScienceGeoPack },
 ];
 
 export function getRegisteredPacks(): ContentPack[] {
