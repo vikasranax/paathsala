@@ -27,6 +27,12 @@ import { securityPack } from './sharedSecurity';
 import { societyPack } from './sharedSociety';
 import { physicalGeographyPack } from './sharedPhysicalGeography';
 import { humanGeographyPack } from './sharedHumanGeography';
+import { postIndependencePack } from './sharedPostIndependence';
+import { constitutionPack } from './sharedConstitution';
+import { economySocialPack } from './sharedEconomySocial';
+import { reasoningSetsPack } from './sharedReasoningSets';
+import { quantNumbersPack } from './sharedQuantNumbers';
+import { csatPack } from './sharedCsat';
 
 // A pack can carry its own topic tags (ids to topic keys). Older packs are tagged in contentTags.ts.
 export type PackTags = {
@@ -66,6 +72,12 @@ const packs: RegisteredPack[] = [
   { category: 'society', pack: societyPack },
   { category: 'geography', pack: physicalGeographyPack },
   { category: 'geography', pack: humanGeographyPack },
+  { category: 'history', pack: postIndependencePack },
+  { category: 'polity', pack: constitutionPack },
+  { category: 'economy', pack: economySocialPack },
+  { category: 'reasoning', pack: reasoningSetsPack },
+  { category: 'maths', pack: quantNumbersPack },
+  { category: 'reasoning', pack: csatPack },
 ];
 
 export function getRegisteredPacks(): ContentPack[] {
