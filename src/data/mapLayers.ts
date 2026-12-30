@@ -135,3 +135,35 @@ mapGroups.push(
     ],
   },
 );
+
+mapGroups.push(
+  {
+    id: 'rivers',
+    label: 'Rivers',
+    blurb: 'States along the main course of major rivers.',
+    items: [
+      { id: 'river-ganga', label: 'Ganga', states: ['uk', 'up', 'br', 'jh', 'wb'], note: 'Rises as the Bhagirathi at Gangotri and flows to the Bay of Bengal.' },
+      { id: 'river-yamuna', label: 'Yamuna', states: ['uk', 'hp', 'hr', 'dl', 'up'], note: 'Rises at Yamunotri and joins the Ganga at Prayagraj.' },
+      { id: 'river-brahmaputra', label: 'Brahmaputra', states: ['ar', 'as'], note: 'Enters India in Arunachal Pradesh as the Siang.' },
+      { id: 'river-mahanadi', label: 'Mahanadi', states: ['cg', 'od'], note: 'The Hirakud dam is built across it.' },
+      { id: 'river-godavari', label: 'Godavari', states: ['mh', 'tg', 'ap'], note: 'The longest river of peninsular India. Rises near Nashik.' },
+      { id: 'river-krishna', label: 'Krishna', states: ['mh', 'ka', 'tg', 'ap'], note: 'Rises near Mahabaleshwar.' },
+      { id: 'river-narmada', label: 'Narmada', states: ['mp', 'mh', 'gj'], note: 'Flows west through a rift valley from Amarkantak.' },
+      { id: 'river-kaveri', label: 'Kaveri', states: ['ka', 'tn'], note: 'Rises at Talakaveri in Kodagu.' },
+    ],
+  },
+  {
+    id: 'heritage',
+    label: 'World Heritage',
+    blurb: 'Some of India’s UNESCO World Heritage properties.',
+    items: [
+      { id: 'unesco-western-ghats', label: 'Western Ghats', states: ['gj', 'mh', 'ga', 'ka', 'kl', 'tn'], note: 'A natural property and biodiversity hotspot.' },
+      { id: 'unesco-mountain-railways', label: 'Mountain Railways', states: ['wb', 'tn', 'hp'], note: 'Darjeeling, Nilgiri and Kalka-Shimla lines.' },
+      { id: 'unesco-moidams', label: 'Ahom Moidams', states: ['as'], note: 'Royal burial mounds, listed in 2024.' },
+      { id: 'unesco-hoysala', label: 'Hoysala temples', states: ['ka'], note: 'Belur, Halebidu and Somanathapura, listed in 2023.' },
+      { id: 'unesco-santiniketan', label: 'Santiniketan', states: ['wb'], note: 'Linked with Rabindranath Tagore, listed in 2023.' },
+      { id: 'unesco-ramappa', label: 'Ramappa temple', states: ['tg'], note: 'A Kakatiya temple, listed in 2021.' },
+      { id: 'unesco-dholavira', label: 'Dholavira', states: ['gj'], note: 'A Harappan city, listed in 2021.' },
+    ],
+  },
+);

@@ -1,6 +1,7 @@
 import { sculptureGalleryItems } from './gallerySculpture';
 import { historyGalleryItems } from './galleryHistory';
 import { moreGalleryItems } from './galleryMore';
+import { heritageGalleryItems } from './galleryHeritage';
 import { generatedImages } from './galleryImages.generated';
 import type { TopicKey } from './topics';
 
@@ -408,7 +409,7 @@ const baseItems: GalleryItem[] = [
   },
 ];
 
-export const galleryItems: GalleryItem[] = [...baseItems, ...moreGalleryItems, ...historyGalleryItems, ...sculptureGalleryItems].map((item) => ({
+export const galleryItems: GalleryItem[] = [...baseItems, ...moreGalleryItems, ...historyGalleryItems, ...sculptureGalleryItems, ...heritageGalleryItems].map((item) => ({
   ...item,
   image: item.image ?? generatedImages[item.id],
 }));

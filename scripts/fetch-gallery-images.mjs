@@ -99,6 +99,17 @@ export const hints = {
 targets.push(...moreTargets);
 Object.assign(hints, moreHints);
 targets.push(...sculptureTargets);
+targets.push(
+  { id: 'dilwara-temples', wiki: 'Dilwara Temples', query: 'Dilwara temple Mount Abu' },
+  { id: 'lingaraja-temple', wiki: 'Lingaraja Temple', query: 'Lingaraja Temple Bhubaneswar' },
+  { id: 'hoysaleswara-temple', wiki: 'Hoysaleswara Temple', query: 'Hoysaleswara Temple Halebidu' },
+  { id: 'kumbhalgarh-fort', wiki: 'Kumbhalgarh', query: 'Kumbhalgarh Fort' },
+  { id: 'jantar-mantar-jaipur', wiki: 'Jantar Mantar, Jaipur', query: 'Jantar Mantar Jaipur' },
+  { id: 'mysore-palace', wiki: 'Mysore Palace', query: 'Mysore Palace' },
+  { id: 'bibi-ka-maqbara', wiki: 'Bibi Ka Maqbara', query: 'Bibi Ka Maqbara' },
+  { id: 'charaideo-moidams', query: 'Charaideo Maidam Ahom' },
+  { id: 'valley-of-flowers', wiki: 'Valley of Flowers National Park', query: 'Valley of Flowers Uttarakhand' },
+);
 Object.assign(hints, sculptureHints);
 
 export function cleanText(html) {
