@@ -124,15 +124,15 @@ export default function ExamSelector({ onChange }: { onChange?: (ids: string[]) 
               <article key={exam.id} className={`es-card${isSelected ? ' es-card-on' : ''}`} style={{ '--accent': ACCENT[exam.category] ?? '#d97706' } as CSSProperties}>
                 <div className="es-card-top">
                   <span className="es-ico">{Icon && <Icon size={20} />}</span>
-                  <button
-                    className={`es-add${isSelected ? ' es-add-on' : ''}`}
-                    onClick={() => save(isSelected ? selected.filter((id) => id !== exam.id) : [...selected, exam.id])}
-                    aria-pressed={isSelected}
-                    aria-label={isSelected ? t('removeExam', { name }) : t('addExamAria', { name })}
-                  >
-                    {isSelected ? <Check size={14} /> : <Plus size={14} />}
-                    {isSelected ? t('added') : t('addShort')}
-                  </button>
+                  {isSelected ? (
+                    <span className="es-add es-add-on">
+                      <Check size={14} /> {t('added')}
+                    </span>
+                  ) : (
+                    <button className="es-add" onClick={() => save([...selected, exam.id])} aria-label={t('addExamAria', { name })}>
+                      <Plus size={14} /> {t('addShort')}
+                    </button>
+                  )}
                 </div>
                 <h3 className="font-display es-name">{name}</h3>
                 <span className="es-cat">{tr(exam.category)}</span>
@@ -180,7 +180,7 @@ const css = `
 .es-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
 .es-add{position:relative;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;font-size:12.5px;font-weight:600;border-radius:999px;border:1px solid var(--border);background:var(--paper);color:var(--indigo);cursor:pointer}
 .es-add:hover{border-color:var(--indigo)}
-.es-add-on{background:var(--marigold);border-color:var(--marigold);color:var(--ink)}
+.es-add-on{position:static;cursor:default;background:var(--marigold);border-color:var(--marigold);color:var(--ink)}
 .es-name{font-size:18px;line-height:1.3;color:var(--indigo);margin:0 0 6px}
 .es-cat{align-self:flex-start;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:999px;color:var(--indigo);background:color-mix(in srgb,var(--accent) 16%,transparent);margin-bottom:10px}
 .es-desc{font-size:13px;line-height:1.6;color:var(--text-muted);margin:0 0 16px;flex:1}
