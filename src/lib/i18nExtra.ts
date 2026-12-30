@@ -2,6 +2,8 @@
 export const extraEn: Record<string, string> = {
   navLeaderboard: 'Leaderboard',
   navArena: 'Arena',
+  navShop: 'Shop',
+  shopCardText: 'Choose your Arena character.',
   navGallery: 'Gallery',
   legal: 'Legal',
 
@@ -70,6 +72,8 @@ export const extraEn: Record<string, string> = {
 export const extraHi: Record<string, string> = {
   navLeaderboard: 'लीडरबोर्ड',
   navArena: 'अखाड़ा',
+  navShop: 'दुकान',
+  shopCardText: 'अपना अरेना किरदार चुनें।',
   navGallery: 'चित्रशाला',
   legal: 'कानूनी',
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { createMatch, findMatchByCode } from '@/lib/arena';
@@ -84,6 +85,11 @@ export default function ArenaLobbyPage() {
           {onlineCount} student{onlineCount === 1 ? '' : 's'} online in Arena right now
         </span>
       </div>
+
+      <p className="mb-4 flex flex-wrap gap-4 text-sm underline">
+        <Link href="/shop">Choose your character</Link>
+        <Link href="/arena/demo">Try the animations</Link>
+      </p>
 
       <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}>
         {arenaTopics.map((topic) => (

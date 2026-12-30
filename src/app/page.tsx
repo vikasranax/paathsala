@@ -4,6 +4,7 @@ import { useState } from 'react';
 import ClassroomHero from '@/components/ClassroomHero';
 import ExamSelector from '@/components/ExamSelector';
 import Footer from '@/components/Footer';
+import HomePlay from '@/components/HomePlay';
 import TodayStrip from '@/components/TodayStrip';
 import { getUpcomingDeadlines } from '@/data/deadlines';
 import { exams } from '@/data/exams';
@@ -23,6 +24,7 @@ export default function Home() {
 
         <div style={{ maxWidth: '1180px', margin: '0 auto', padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 36px) 64px' }}>
           <TodayStrip examId={selectedIds[0] ?? 'upsc-cse'} />
+          <HomePlay />
 
           <section id="exams" style={{ marginTop: 'clamp(28px, 5vw, 48px)', scrollMarginTop: '16px' }}>
             <ExamSelector onChange={setSelectedIds} />
