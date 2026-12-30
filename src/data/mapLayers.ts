@@ -167,3 +167,51 @@ mapGroups.push(
     ],
   },
 );
+
+mapGroups.push(
+  {
+    id: 'dams',
+    label: 'Dams',
+    blurb: 'Major dams and the rivers they stand on.',
+    items: [
+      { id: 'dam-tehri', label: 'Tehri', states: ['uk'], note: 'On the Bhagirathi. One of the highest dams in India.' },
+      { id: 'dam-bhakra', label: 'Bhakra Nangal', states: ['hp', 'pb'], note: 'On the Sutlej. Bhakra is in Himachal Pradesh and Nangal in Punjab.' },
+      { id: 'dam-rihand', label: 'Rihand', states: ['up'], note: 'On the Rihand, a tributary of the Son.' },
+      { id: 'dam-hirakud', label: 'Hirakud', states: ['od'], note: 'On the Mahanadi. A very long earthen dam.' },
+      { id: 'dam-sardar-sarovar', label: 'Sardar Sarovar', states: ['gj'], note: 'On the Narmada.' },
+      { id: 'dam-nagarjuna', label: 'Nagarjuna Sagar', states: ['tg', 'ap'], note: 'On the Krishna, shared by the two states.' },
+      { id: 'dam-mettur', label: 'Mettur', states: ['tn'], note: 'On the Kaveri.' },
+      { id: 'dam-idukki', label: 'Idukki', states: ['kl'], note: 'An arch dam on the Periyar.' },
+    ],
+  },
+  {
+    id: 'passes',
+    label: 'Mountain passes',
+    blurb: 'Passes and gaps that often appear in map questions.',
+    items: [
+      { id: 'pass-zoji', label: 'Zoji La', states: ['jk', 'la'], note: 'Links the Kashmir Valley with Ladakh.' },
+      { id: 'pass-khardung', label: 'Khardung La', states: ['la'], note: 'On the route from Leh to the Nubra Valley.' },
+      { id: 'pass-rohtang', label: 'Rohtang', states: ['hp'], note: 'Links the Kullu Valley with Lahaul and Spiti.' },
+      { id: 'pass-shipki', label: 'Shipki La', states: ['hp'], note: 'The Sutlej enters India near this pass.' },
+      { id: 'pass-lipulekh', label: 'Lipulekh', states: ['uk'], note: 'A route used for the Kailash Mansarovar pilgrimage.' },
+      { id: 'pass-nathu', label: 'Nathu La', states: ['sk'], note: 'A trade point with China.' },
+      { id: 'pass-bomdi', label: 'Bomdi La', states: ['ar'], note: 'On the way to Tawang.' },
+      { id: 'pass-palakkad', label: 'Palakkad Gap', states: ['kl', 'tn'], note: 'A major break in the Western Ghats.' },
+    ],
+  },
+  {
+    id: 'lakes',
+    label: 'Lakes',
+    blurb: 'Well-known lakes and lagoons.',
+    items: [
+      { id: 'lake-wular', label: 'Wular', states: ['jk'], note: 'A large freshwater lake fed by the Jhelum.' },
+      { id: 'lake-sambhar', label: 'Sambhar', states: ['rj'], note: 'A large inland salt lake.' },
+      { id: 'lake-loktak', label: 'Loktak', states: ['mn'], note: 'Known for floating masses of vegetation called phumdis.' },
+      { id: 'lake-chilika', label: 'Chilika', states: ['od'], note: 'A large brackish lagoon on the east coast.' },
+      { id: 'lake-lonar', label: 'Lonar', states: ['mh'], note: 'A crater lake formed by a meteorite impact.' },
+      { id: 'lake-kolleru', label: 'Kolleru', states: ['ap'], note: 'A freshwater lake between the Krishna and Godavari deltas.' },
+      { id: 'lake-pulicat', label: 'Pulicat', states: ['ap', 'tn'], note: 'A lagoon next to Sriharikota.' },
+      { id: 'lake-vembanad', label: 'Vembanad', states: ['kl'], note: 'The longest lake in India.' },
+    ],
+  },
+);

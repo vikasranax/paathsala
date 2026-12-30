@@ -27,6 +27,8 @@ import { securityPack } from './sharedSecurity';
 import { societyPack } from './sharedSociety';
 import { physicalGeographyPack } from './sharedPhysicalGeography';
 import { humanGeographyPack } from './sharedHumanGeography';
+import { historyNotesPack, polityNotesPack } from './sharedDetailedNotes1';
+import { historyNotesPack2, polityNotesPack2 } from './sharedDetailedNotes2';
 import { revisionHistoryPack, revisionGeneralPack } from './sharedRevision1';
 import { postIndependencePack } from './sharedPostIndependence';
 import { constitutionPack } from './sharedConstitution';
@@ -76,6 +78,10 @@ const packs: RegisteredPack[] = [
   { category: 'society', pack: societyPack },
   { category: 'geography', pack: physicalGeographyPack },
   { category: 'geography', pack: humanGeographyPack },
+  { category: 'history', pack: historyNotesPack },
+  { category: 'polity', pack: polityNotesPack },
+  { category: 'history', pack: historyNotesPack2 },
+  { category: 'polity', pack: polityNotesPack2 },
   { category: 'history', pack: revisionHistoryPack },
   { category: 'geography', pack: revisionGeneralPack },
   { category: 'history', pack: postIndependencePack },
