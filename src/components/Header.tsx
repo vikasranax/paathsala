@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
-import { Home, Landmark, LogIn, LogOut, Menu, Moon, Sun, Store, Swords, Trophy, User, X } from 'lucide-react';
+import { Home, Landmark, LogIn, LogOut, Menu, Moon, Sun, Store, Swords, FlaskConical, Trophy, User, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useTheme } from '@/lib/ThemeContext';
@@ -65,6 +65,7 @@ export default function Header() {
     { href: '/leaderboard', label: t('navLeaderboard'), icon: Trophy },
     { href: '/arena', label: t('navArena'), icon: Swords },
     { href: '/shop', label: t('navShop'), icon: Store },
+    { href: '/tools/periodic-table', label: t('navTable'), icon: FlaskConical },
     { href: '/gallery', label: t('navGallery'), icon: Landmark },
     userId ? { href: '/profile', label: t('profile'), icon: User } : { href: '/login', label: t('login'), icon: LogIn },
   ];
