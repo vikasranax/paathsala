@@ -49,6 +49,7 @@ function MockTestContent() {
   const { score, breakdown } = scoreMockTest(answeredQuestions, mock!.negativeMarking);
 
   setResult({ score, breakdown });
+  setSubmitted(true);
   saveAttempt(examId, mockId, {
     score,
     totalQuestions: questions.length,
@@ -59,7 +60,6 @@ function MockTestContent() {
   await completeToday(userId);
   await incrementStat(userId, 'total_mocks_completed');
 }
-setSubmitted(true);
 }
 
   useEffect(() => {
@@ -69,10 +69,11 @@ setSubmitted(true);
   }, []);
 
   useEffect(() => {
-    if (submitted || secondsLeft <= 0) return;
-    const timer = setInterval(() => setSecondsLeft((s) => s - 1), 1000);
+    if (submitted) return;
+    const end = Date.now() + (mock?.durationMins ?? 0) * 60_000;
+    const timer = setInterval(() => setSecondsLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000))), 500);
     return () => clearInterval(timer);
-  }, [submitted, secondsLeft]);
+  }, [submitted, mock?.durationMins]);
 
   useEffect(() => {
   if (secondsLeft !== 0 || submitted) return;

@@ -34,6 +34,7 @@ function ForumContent() {
   const [newPost, setNewPost] = useState('');
   const [votedIds, setVotedIds] = useState<string[]>([]);
   const [error, setError] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -55,6 +56,7 @@ function ForumContent() {
       return;
     }
     setPosts((data as unknown as Post[]) ?? []);
+    setRecent(((data ?? []) as Post[]).filter((p) => Date.now() - new Date(p.created_at).getTime() < 3_600_000).map((p) => p.id));
   }
 
   async function handlePost(e: React.FormEvent) {
@@ -75,6 +77,17 @@ function ForumContent() {
     setNewPost('');
     loadPosts();
     await incrementStat(userId, 'forum_post_count');
+  }
+
+  async function handleDelete(postId: string) {
+    if (!window.confirm('Delete this post?')) return;
+    setError('');
+    const { data, error } = await supabase.rpc('delete_own_forum_post', { p_post_id: postId });
+    if (error || !data) {
+      console.error('delete error:', error);
+      return setError('Could not delete. Posts can only be deleted within an hour.');
+    }
+    setPosts((prev) => prev.filter((p) => p.id !== postId));
   }
 
   async function handleUpvote(postId: string) {
@@ -158,6 +171,11 @@ function ForumContent() {
             </div>
             <p style={{ color: 'var(--ink)', fontSize: '14.5px', marginBottom: '10px' }}>{post.body}</p>
             <div className="flex gap-2">
+              {post.author_id === userId && recent.includes(post.id) && (
+                <button onClick={() => handleDelete(post.id)} style={{ fontSize: '13px', background: 'var(--kumkum)', border: 'none', color: '#fff', padding: '4px 10px', cursor: 'pointer' }}>
+                  Delete
+                </button>
+              )}
               <button
                 onClick={() => handleUpvote(post.id)}
                 disabled={votedIds.includes(post.id)}

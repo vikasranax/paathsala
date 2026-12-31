@@ -57,11 +57,11 @@ export default function QuizPage() {
       setNudge(false);
       setFifty(false);
     } else {
+      setFinished(true);
       if (userId) {
         setStreakSaved(Boolean(await completeToday(userId)));
         await incrementStat(userId, 'total_quizzes_completed');
       }
-      setFinished(true);
     }
   }
 

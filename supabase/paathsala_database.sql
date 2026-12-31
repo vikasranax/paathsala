@@ -280,6 +280,23 @@ $$;
 revoke all on function public.arena_record_answer(uuid, uuid, int, boolean) from public, anon, authenticated;
 grant execute on function public.arena_record_answer(uuid, uuid, int, boolean) to service_role;
 
+-- ---------- Delete your own forum post within one hour ----------
+create or replace function public.delete_own_forum_post(p_post_id uuid)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  perform 1 from public.forum_posts
+    where id = p_post_id and author_id = auth.uid()
+      and created_at between now() - interval '1 hour' and now()
+    for update;
+  if not found then return false; end if;
+  delete from public.forum_upvotes where post_id = p_post_id;
+  delete from public.forum_reports where post_id = p_post_id;
+  delete from public.forum_posts where id = p_post_id;
+  return true;
+end $$;
+revoke all on function public.delete_own_forum_post(uuid) from public, anon;
+grant execute on function public.delete_own_forum_post(uuid) to authenticated;
+
 -- ---------- 8. LOCKDOWN ----------
 -- Before: the old site still writes to these tables from the browser, so its rules stay.
 -- After:  only the server writes; answers are hidden; streaks and counters cannot be edited from the browser.
