@@ -215,3 +215,46 @@ mapGroups.push(
     ],
   },
 );
+
+// Major dams: 'name|state ids|river|extra note'. Replaces the shorter Dams list.
+const damRows = [
+  'Nimoo Bazgo|la|Indus', 'Uri|jk|Jhelum', 'Baglihar|jk|Chenab', 'Salal|jk|Chenab', 'Dul Hasti|jk|Chenab', 'Ranjit Sagar|pb,jk|Ravi|Also called Thein Dam.',
+  'Chamera|hp|Ravi', 'Pong|hp|Beas|Its reservoir is Maharana Pratap Sagar.', 'Pandoh|hp|Beas', 'Bhakra Nangal|hp,pb|Sutlej|Bhakra is in Himachal Pradesh and Nangal in Punjab.', 'Kol|hp|Sutlej', 'Nathpa Jhakri|hp|Sutlej',
+  'Tehri|uk|Bhagirathi|One of the highest dams in India.', 'Koteshwar|uk|Bhagirathi', 'Dhauliganga|uk|Dhauliganga', 'Ramganga|uk|Ramganga|Also called Kalagarh Dam.',
+  'Rihand|up|Rihand|Its reservoir is Govind Ballabh Pant Sagar.', 'Matatila|up|Betwa', 'Rajghat|up,mp|Betwa',
+  'Gandhi Sagar|mp|Chambal', 'Bargi|mp|Narmada', 'Indira Sagar|mp|Narmada', 'Omkareshwar|mp|Narmada', 'Tawa|mp|Tawa', 'Bansagar|mp|Son',
+  'Rana Pratap Sagar|rj|Chambal', 'Jawahar Sagar|rj|Chambal', 'Bisalpur|rj|Banas', 'Jawai|rj|Jawai', 'Mahi Bajaj Sagar|rj|Mahi',
+  'Dharoi|gj|Sabarmati', 'Kadana|gj|Mahi', 'Sardar Sarovar|gj|Narmada', 'Ukai|gj|Tapi',
+  'Koyna|mh|Koyna', 'Jayakwadi|mh|Godavari', 'Ujani|mh|Bhima', 'Khadakwasla|mh|Mutha', 'Bhandardara|mh|Pravara|Also called Wilson Dam.', 'Gosikhurd|mh|Wainganga',
+  'Salaulim|ga|Salaulim',
+  'Minimata Bango|cg|Hasdeo', 'Gangrel|cg|Mahanadi|Also called Ravishankar Sagar.',
+  'Hirakud|od|Mahanadi|A very long earthen dam.', 'Rengali|od|Brahmani', 'Indravati|od|Indravati', 'Balimela|od|Sileru',
+  'Tilaiya|jh|Barakar', 'Maithon|jh|Barakar', 'Konar|jh|Konar', 'Panchet|jh|Damodar', 'Chandil|jh|Subarnarekha',
+  'Kangsabati|wb|Kangsabati',
+  'Sriram Sagar|tg|Godavari', 'Nizam Sagar|tg|Manjira', 'Singur|tg|Manjira', 'Lower Manair|tg|Manair', 'Nagarjuna Sagar|tg,ap|Krishna', 'Srisailam|ap,tg|Krishna',
+  'Somasila|ap|Penna', 'Polavaram|ap|Godavari|A project under construction.',
+  'Almatti|ka|Krishna', 'Narayanpur|ka|Krishna', 'Malaprabha|ka|Malaprabha', 'Tungabhadra|ka|Tungabhadra', 'Bhadra|ka|Bhadra', 'Supa|ka|Kali', 'Linganamakki|ka|Sharavati',
+  'Hemavathi|ka|Hemavathi', 'Harangi|ka|Harangi', 'Krishna Raja Sagara|ka|Kaveri', 'Kabini|ka|Kabini',
+  'Malampuzha|kl|Malampuzha', 'Banasura Sagar|kl|Karamanathodu|An earthen dam in Wayanad.', 'Idukki|kl|Periyar|An arch dam.', 'Mullaperiyar|kl|Periyar|In Kerala, operated by Tamil Nadu.', 'Kakki|kl|Kakki', 'Neyyar|kl|Neyyar',
+  'Mettur|tn|Kaveri', 'Bhavanisagar|tn|Bhavani', 'Amaravathi|tn|Amaravathi', 'Aliyar|tn|Aliyar', 'Vaigai|tn|Vaigai', 'Sathanur|tn|Thenpennai',
+  'Rangit|sk|Rangit', 'Teesta V|sk|Teesta', 'Ranganadi|ar|Ranganadi', 'Subansiri Lower|ar,as|Subansiri', 'Kopili|as|Kopili', 'Umiam|ml|Umiam',
+  'Doyang|nl|Doyang', 'Khuga|mn|Khuga', 'Dumbur|tr|Gumti', 'Tuirial|mz|Tuirial',
+];
+
+const damGroup: MapGroup = {
+  id: 'dams',
+  label: 'Dams',
+  blurb: 'Major dams of India and the rivers they stand on.',
+  items: damRows.map((row) => {
+    const [name, states, river, extra] = row.split('|');
+    return {
+      id: `dam-${name.toLowerCase().replace(/[^a-z]+/g, '-')}`,
+      label: name,
+      states: states.split(',') as MapGroup['items'][number]['states'],
+      note: `River: ${river}.${extra ? ` ${extra}` : ''}`,
+    };
+  }),
+};
+const damIndex = mapGroups.findIndex((g) => g.id === 'dams');
+if (damIndex < 0) mapGroups.push(damGroup);
+else mapGroups[damIndex] = damGroup;
