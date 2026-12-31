@@ -1,50 +1,50 @@
 import { stage, subject } from './syllabusTypes';
-import type { ExamSyllabus } from './syllabusTypes';
+import type { ExamSyllabus, ItemInput } from './syllabusTypes';
 
-const physics = [
-  'Units and measurements',
-  'Kinematics',
-  'Laws of motion',
-  'Work, energy and power',
-  'Rotational motion',
-  'Gravitation',
+const physics: ItemInput[] = [
+  ['Units and measurements', 'phy.units'],
+  ['Kinematics', 'phy.kinematics'],
+  ['Laws of motion', 'phy.laws-of-motion'],
+  ['Work, energy and power', 'phy.work-energy'],
+  ['Rotational motion', 'phy.rotation'],
+  ['Gravitation', 'phy.gravitation'],
   'Properties of solids and liquids',
-  'Thermodynamics',
+  ['Thermodynamics', 'phy.thermodynamics'],
   'Kinetic theory of gases',
   'Oscillations and waves',
-  'Electrostatics',
-  'Current electricity',
+  ['Electrostatics', 'phy.electrostatics'],
+  ['Current electricity', 'phy.current-electricity'],
   'Magnetic effects of current and magnetism',
   'Electromagnetic induction and AC',
   'Electromagnetic waves',
-  'Optics',
+  ['Optics', 'phy.optics'],
   'Dual nature of matter and radiation',
   'Atoms and nuclei',
   'Electronic devices',
 ];
 
-const chemPhysical = [
-  'Some basic concepts of chemistry',
-  'Atomic structure',
-  'Chemical bonding and molecular structure',
+const chemPhysical: ItemInput[] = [
+  ['Some basic concepts of chemistry', 'chem.basic-concepts'],
+  ['Atomic structure', 'chem.atomic-structure'],
+  ['Chemical bonding and molecular structure', 'chem.bonding'],
   'States of matter and thermodynamics',
-  'Equilibrium',
+  ['Equilibrium', 'chem.equilibrium'],
   'Redox reactions',
   'Solutions',
   'Electrochemistry',
   'Chemical kinetics',
 ];
 
-const chemInorganic = [
-  'Periodic table and periodicity',
+const chemInorganic: ItemInput[] = [
+  ['Periodic table and periodicity', 'chem.periodic-table'],
   's-block and p-block elements',
   'd- and f-block elements',
   'Coordination compounds',
   'Environmental chemistry',
 ];
 
-const chemOrganic = [
-  'Basic principles of organic chemistry',
+const chemOrganic: ItemInput[] = [
+  ['Basic principles of organic chemistry', 'chem.organic-basics'],
   'Hydrocarbons',
   'Haloalkanes and haloarenes',
   'Alcohols, phenols and ethers',
@@ -54,21 +54,21 @@ const chemOrganic = [
   'Polymers and chemistry in everyday life',
 ];
 
-const maths = [
+const maths: ItemInput[] = [
   'Sets, relations and functions',
-  'Complex numbers and quadratic equations',
+  ['Complex numbers and quadratic equations', 'math.quadratic'],
   'Matrices and determinants',
   'Permutations and combinations',
   'Binomial theorem',
-  'Sequences and series',
+  ['Sequences and series', 'math.sequences'],
   'Limits, continuity and differentiability',
   'Integral calculus',
   'Differential equations',
   'Coordinate geometry: straight lines and conics',
   'Three-dimensional geometry',
   'Vector algebra',
-  'Statistics and probability',
-  'Trigonometry',
+  ['Statistics and probability', 'math.probability'],
+  ['Trigonometry', 'math.trigonometry'],
 ];
 
 export const neetSyllabus: ExamSyllabus = {
@@ -84,15 +84,15 @@ export const neetSyllabus: ExamSyllabus = {
         'Plant kingdom',
         'Morphology of flowering plants',
         'Anatomy of flowering plants',
-        'Cell: structure and function',
-        'Cell cycle and division',
-        'Photosynthesis',
+        ['Cell: structure and function', 'bio.cell'],
+        ['Cell cycle and division', 'bio.cell-division'],
+        ['Photosynthesis', 'bio.photosynthesis'],
         'Respiration in plants',
         'Plant growth and development',
         'Transport and mineral nutrition',
         'Sexual reproduction in flowering plants',
-        'Principles of inheritance',
-        'Molecular basis of inheritance',
+        ['Principles of inheritance', 'bio.inheritance'],
+        ['Molecular basis of inheritance', 'bio.molecular-inheritance'],
         'Biotechnology: principles and applications',
         'Organisms and populations',
         'Ecosystem and biodiversity',
@@ -101,9 +101,9 @@ export const neetSyllabus: ExamSyllabus = {
         'Animal kingdom',
         'Structural organisation in animals',
         'Biomolecules',
-        'Digestion and absorption',
-        'Breathing and gas exchange',
-        'Body fluids and circulation',
+        ['Digestion and absorption', 'bio.digestion'],
+        ['Breathing and gas exchange', 'bio.breathing'],
+        ['Body fluids and circulation', 'bio.circulation'],
         'Excretory products',
         'Locomotion and movement',
         'Neural control and coordination',
@@ -136,26 +136,26 @@ export const jeeAdvancedSyllabus: ExamSyllabus = {
   stages: [
     stage('jeea-main', 'Paper 1 and Paper 2', 'Two papers of 3 hours each · question types and marking vary by year', [
       subject('jeea-phy', 'Physics', [
-        'Mechanics',
-        'Thermal physics',
-        'Electricity and magnetism',
-        'Optics',
+        ['Mechanics', 'phy.kinematics', 'phy.laws-of-motion', 'phy.work-energy'],
+        ['Thermal physics', 'phy.thermodynamics'],
+        ['Electricity and magnetism', 'phy.current-electricity'],
+        ['Optics', 'phy.optics'],
         'Modern physics',
         'Experimental physics',
       ]),
       subject('jeea-chem', 'Chemistry', [
-        'Physical chemistry',
-        'Inorganic chemistry',
+        ['Physical chemistry', 'chem.basic-concepts', 'chem.atomic-structure'],
+        ['Inorganic chemistry', 'chem.bonding'],
         'Organic chemistry',
       ]),
       subject('jeea-math', 'Mathematics', [
-        'Algebra',
-        'Trigonometry',
+        ['Algebra', 'math.quadratic'],
+        ['Trigonometry', 'math.trigonometry'],
         'Analytical geometry',
         'Differential calculus',
         'Integral calculus',
         'Vectors',
-        'Probability and statistics',
+        ['Probability and statistics', 'math.probability'],
       ]),
     ]),
   ],

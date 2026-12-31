@@ -28,6 +28,8 @@ import { societyPack } from './sharedSociety';
 import { physicalGeographyPack } from './sharedPhysicalGeography';
 import { humanGeographyPack } from './sharedHumanGeography';
 import { historyNotesPack, polityNotesPack } from './sharedDetailedNotes1';
+import { physicsPack1, chemistryPack1, biologyPack1, zoologyPack0, mathsJeePack1 } from './sharedJeeNeet1';
+import { physicsPack2, chemistryPack2, botanyPack2, zoologyPack2, mathsJeePack2 } from './sharedJeeNeet2';
 import { polityNotesPack3, societyNotesPack, governanceNotesPack, irNotesPack, securityNotesPack, ethicsNotesPack } from './sharedDetailedNotes6';
 import { historyNotesPack3 } from './sharedDetailedNotes5';
 import { economyNotesPack2, scienceNotesPack, environmentNotesPack2 } from './sharedDetailedNotes4';
@@ -84,6 +86,16 @@ const packs: RegisteredPack[] = [
   { category: 'geography', pack: humanGeographyPack },
   { category: 'history', pack: historyNotesPack },
   { category: 'polity', pack: polityNotesPack },
+  { category: 'science', pack: physicsPack1 },
+  { category: 'science', pack: chemistryPack1 },
+  { category: 'science', pack: biologyPack1 },
+  { category: 'maths', pack: mathsJeePack1 },
+  { category: 'science', pack: zoologyPack0 },
+  { category: 'science', pack: physicsPack2 },
+  { category: 'science', pack: chemistryPack2 },
+  { category: 'science', pack: botanyPack2 },
+  { category: 'science', pack: zoologyPack2 },
+  { category: 'maths', pack: mathsJeePack2 },
   { category: 'polity', pack: polityNotesPack3 },
   { category: 'society', pack: societyNotesPack },
   { category: 'polity', pack: governanceNotesPack },
