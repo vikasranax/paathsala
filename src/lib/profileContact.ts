@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 // City and contact email are not readable from the browser database. The server hands them out.
 
 /** The signed-in student's own city and contact email. null when they could not be loaded. */
-export async function getOwnContact(): Promise<{ city: string; contactEmail: string } | null> {
+export async function getOwnContact(): Promise<{ city: string; contactEmail: string; gender: string } | null> {
   try {
     const {
       data: { session },
@@ -12,7 +12,7 @@ export async function getOwnContact(): Promise<{ city: string; contactEmail: str
     const res = await fetch('/api/profile/private', { headers: { Authorization: `Bearer ${session.access_token}` } });
     if (!res.ok) return null;
     const body = await res.json();
-    return { city: body.city ?? '', contactEmail: body.contactEmail ?? '' };
+    return { city: body.city ?? '', contactEmail: body.contactEmail ?? '', gender: body.gender ?? '' };
   } catch (e) {
     console.error('getOwnContact error:', e);
     return null;

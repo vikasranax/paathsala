@@ -18,9 +18,9 @@ export async function ownedCharacterIds(userId: string): Promise<CharacterId[]> 
 /** The character this student plays with. It must be owned and ready to play, or the default is used. */
 export async function selectedCharacterFor(userId: string, owned?: CharacterId[]): Promise<CharacterId> {
   const ids = owned ?? (await ownedCharacterIds(userId));
-  const { data } = await getSupabaseAdmin().from('profiles').select('selected_character').eq('id', userId).maybeSingle();
+  const { data } = await getSupabaseAdmin().from('profiles').select('*').eq('id', userId).maybeSingle();
   const wanted = data?.selected_character as string | undefined;
   const found = wanted ? characterById(wanted) : undefined;
   if (found && found.posesReady && ids.includes(found.id)) return found.id;
-  return DEFAULT_CHARACTER;
+  return data?.gender === 'female' ? 'red' : DEFAULT_CHARACTER;
 }

@@ -37,7 +37,7 @@ function fit(art: PairArt, box: readonly [number, number]) {
   return { w: art.w * s, h: art.h * s };
 }
 
-export default function WrestleStage({ left = 'yellow', right = 'white', total, p1, p2, winner = null, sound = true }: Props) {
+export default function WrestleStage({ left = 'robot', right = 'red', total, p1, p2, winner = null, sound = true }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});

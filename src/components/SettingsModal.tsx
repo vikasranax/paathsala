@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { getOwnContact } from '@/lib/profileContact';
 import ToggleSwitch from './ToggleSwitch';
 
 type Props = {
@@ -29,6 +30,10 @@ export default function SettingsModal({ userId, contactLoaded, initial, onClose,
   const [showCity, setShowCity] = useState(initial.showCity);
   const [showEmail, setShowEmail] = useState(initial.showEmail);
   const [onLeaderboard, setOnLeaderboard] = useState(initial.onLeaderboard);
+  const [gender, setGender] = useState('');
+  useEffect(() => {
+    getOwnContact().then((c) => setGender(c?.gender ?? ''));
+  }, []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -48,7 +53,7 @@ export default function SettingsModal({ userId, contactLoaded, initial, onClose,
         display_name: displayName.trim() || initial.displayName,
         bio,
         // Left out when not loaded, so a blank box never overwrites them.
-        ...(contactLoaded ? { city, contact_email: contactEmail } : {}),
+        ...(contactLoaded ? { city, contact_email: contactEmail, gender: gender || null } : {}),
         show_city: showCity,
         show_email: showEmail,
         show_on_leaderboard: onLeaderboard,
@@ -116,6 +121,12 @@ export default function SettingsModal({ userId, contactLoaded, initial, onClose,
         <ToggleSwitch checked={showEmail} onChange={setShowEmail} label="Email visibility" />
 
         <ToggleSwitch checked={onLeaderboard} onChange={setOnLeaderboard} label="Leaderboard visibility" />
+        <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', margin: '12px 0 4px' }}>Gender (private, picks your starting robot)</label>
+        <select value={gender} disabled={!contactLoaded} onChange={(e) => setGender(e.target.value)} style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--ink)' }}>
+          <option value="">Not set</option>
+          <option value="male">Male (Nova Bot)</option>
+          <option value="female">Female (Ruby Bot)</option>
+        </select>
         {!contactLoaded && <p style={{ color: 'var(--kumkum)', fontSize: '13px' }}>City and email could not be loaded. Reload the page to edit them.</p>}
         {error && <p role="alert" style={{ color: 'var(--kumkum)', fontSize: '13px' }}>{error}</p>}
 

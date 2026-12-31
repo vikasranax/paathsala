@@ -36,6 +36,7 @@ alter table public.profiles
   add column if not exists resources_shared_count int not null default 0;
 
 alter table public.profiles add column if not exists selected_character text not null default 'yellow';
+alter table public.profiles add column if not exists gender text check (gender in ('male', 'female'));
 
 create table if not exists public.forum_posts (
   id uuid default gen_random_uuid() primary key,
@@ -297,6 +298,21 @@ end $$;
 revoke all on function public.delete_own_forum_post(uuid) from public, anon;
 grant execute on function public.delete_own_forum_post(uuid) to authenticated;
 
+-- ---------- Setting a gender equips the matching free robot ----------
+create or replace function public.equip_gender_robot()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.gender is not null and new.gender is distinct from old.gender
+     and (new.selected_character in ('robot', 'red')
+          or not exists (select 1 from public.user_characters where user_id = new.id and character_id = new.selected_character)) then
+    new.selected_character := case when new.gender = 'female' then 'red' else 'robot' end;
+  end if;
+  return new;
+end $$;
+drop trigger if exists equip_gender_robot on public.profiles;
+create trigger equip_gender_robot before update of gender on public.profiles
+  for each row execute function public.equip_gender_robot();
+
 -- ---------- 8. LOCKDOWN ----------
 -- Before: the old site still writes to these tables from the browser, so its rules stay.
 -- After:  only the server writes; answers are hidden; streaks and counters cannot be edited from the browser.
@@ -336,7 +352,7 @@ begin
   -- Profiles: the browser may edit only display fields.
   revoke update on public.profiles from anon, authenticated;
   grant update (display_name, bio, city, contact_email, avatar_url, banner_id,
-                show_city, show_email, show_on_leaderboard, chosen_exams, locale)
+                show_city, show_email, show_on_leaderboard, chosen_exams, locale, gender)
     on public.profiles to authenticated;
   revoke insert on public.profiles from anon, authenticated;
   grant insert (id, display_name) on public.profiles to authenticated;
@@ -350,7 +366,7 @@ begin
     (select string_agg(quote_ident(column_name), ', ' order by ordinal_position)
        from information_schema.columns
       where table_schema = 'public' and table_name = 'profiles'
-        and column_name not in ('city', 'contact_email'))
+        and column_name not in ('city', 'contact_email', 'gender'))
   );
 end $$;
 

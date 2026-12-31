@@ -88,7 +88,7 @@ function hitLooks(mode: 'slap' | 'kick', t: number, dir: number): { attacker: Lo
   return { attacker: atk, defender: def };
 }
 
-export default function StrikeStage({ mode, left = 'yellow', right = 'white', total, p1, p2, winner = null, sound = true }: Props) {
+export default function StrikeStage({ mode, left = 'robot', right = 'red', total, p1, p2, winner = null, sound = true }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const picRefs = useRef<Record<string, HTMLDivElement | null>>({});

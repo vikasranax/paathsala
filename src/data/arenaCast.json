@@ -287,6 +287,78 @@
     "w": 488,
     "h": 458
    }
+  },
+  "red": {
+   "pull": {
+    "rope": {
+     "y": 0.2959,
+     "w": 7.0,
+     "color": "#835b37"
+    },
+    "file": "/arena/cast/red/pull.webp",
+    "w": 436,
+    "h": 556
+   },
+   "dragged": {
+    "rope": {
+     "y": 0.3658,
+     "w": 6.5,
+     "color": "#976d48"
+    },
+    "file": "/arena/cast/red/dragged.webp",
+    "w": 440,
+    "h": 421
+   },
+   "win": {
+    "file": "/arena/cast/red/win.webp",
+    "w": 371,
+    "h": 635
+   },
+   "lose": {
+    "file": "/arena/cast/red/lose.webp",
+    "w": 452,
+    "h": 485
+   },
+   "slap_windup": {
+    "file": "/arena/cast/red/slap_windup.webp",
+    "w": 401,
+    "h": 642
+   },
+   "slap_swing": {
+    "file": "/arena/cast/red/slap_swing.webp",
+    "w": 417,
+    "h": 639
+   },
+   "slapped": {
+    "file": "/arena/cast/red/slapped.webp",
+    "w": 396,
+    "h": 641
+   },
+   "dizzy": {
+    "file": "/arena/cast/red/dizzy.webp",
+    "w": 362,
+    "h": 635
+   },
+   "kick": {
+    "file": "/arena/cast/red/kick.webp",
+    "w": 434,
+    "h": 578
+   },
+   "knocked_back": {
+    "file": "/arena/cast/red/knocked_back.webp",
+    "w": 433,
+    "h": 554
+   },
+   "fall": {
+    "file": "/arena/cast/red/fall.webp",
+    "w": 526,
+    "h": 530
+   },
+   "idle": {
+    "file": "/arena/cast/red/idle.webp",
+    "w": 371,
+    "h": 635
+   }
   }
  },
  "pairs": {
@@ -415,6 +487,38 @@
     "file": "/arena/cast/pairs/white-yellow/win_yellow.webp",
     "w": 800,
     "h": 599,
+    "card": false
+   }
+  },
+  "robot-red": {
+   "clinch": {
+    "file": "/arena/cast/pairs/robot-red/clinch.webp",
+    "w": 685,
+    "h": 800,
+    "card": false
+   },
+   "throw_red": {
+    "file": "/arena/cast/pairs/robot-red/throw_red.webp",
+    "w": 592,
+    "h": 800,
+    "card": false
+   },
+   "throw_robot": {
+    "file": "/arena/cast/pairs/robot-red/throw_robot.webp",
+    "w": 597,
+    "h": 800,
+    "card": false
+   },
+   "win_red": {
+    "file": "/arena/cast/pairs/robot-red/win_red.webp",
+    "w": 625,
+    "h": 800,
+    "card": false
+   },
+   "win_robot": {
+    "file": "/arena/cast/pairs/robot-red/win_robot.webp",
+    "w": 626,
+    "h": 800,
     "card": false
    }
   }

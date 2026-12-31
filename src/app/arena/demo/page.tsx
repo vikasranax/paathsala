@@ -21,8 +21,8 @@ const MODES: { id: Mode; label: string }[] = [
 // A try-out page for the Arena animations. It does not touch any match.
 export default function ArenaDemoPage() {
   const [mode, setMode] = useState<Mode>('tug');
-  const [left, setLeft] = useState<CharId>('yellow');
-  const [right, setRight] = useState<CharId>('white');
+  const [left, setLeft] = useState<CharId>('robot');
+  const [right, setRight] = useState<CharId>('red');
   const [a, setA] = useState<Side>({ progress: 0, wrong: 0 });
   const [b, setB] = useState<Side>({ progress: 0, wrong: 0 });
   const [sound, setSound] = useState(true);
@@ -44,7 +44,7 @@ export default function ArenaDemoPage() {
       {mode === 'tug' && <TugStage left={left} right={right} total={total} p1={p1} p2={p2} winner={winner} />}
       {(mode === 'slap' || mode === 'kick') && <StrikeStage key={mode} mode={mode} left={left} right={right} total={total} p1={p1} p2={p2} winner={winner} sound={sound} />}
       {mode === 'wrestle' && <WrestleStage left={left} right={right} total={total} p1={p1} p2={p2} winner={winner} sound={sound} />}
-      {!pairOk && <p style={{ color: 'var(--kumkum)', fontSize: 14, marginTop: 8 }}>This pair has no wrestling pictures yet. Pairs that exist: yellow-white, robot-yellow, robot-white, robot-fan.</p>}
+      {!pairOk && <p style={{ color: 'var(--kumkum)', fontSize: 14, marginTop: 8 }}>This pair has no wrestling pictures yet. Pairs that exist: yellow-white, robot-yellow, robot-white, robot-fan, robot-red.</p>}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
         {MODES.map((m) => (

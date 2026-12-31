@@ -28,7 +28,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 type Burst = { kind: 'yank' | 'slip'; who: 0 | 1; t0: number };
 
-export default function TugStage({ left = 'yellow', right = 'white', total, p1, p2, winner = null }: Props) {
+export default function TugStage({ left = 'robot', right = 'red', total, p1, p2, winner = null }: Props) {
   const SET = [cast[left], cast[right]];
   const setRef = useRef(SET);
   const wrapRef = useRef<HTMLDivElement>(null);
