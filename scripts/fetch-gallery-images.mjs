@@ -100,6 +100,14 @@ targets.push(...moreTargets);
 Object.assign(hints, moreHints);
 targets.push(...sculptureTargets);
 targets.push(
+  ...[
+    ['mustard', 'Brassica rapa flower'], ['pea', 'Pisum sativum flower pod'], ['china-rose', 'Hibiscus rosa-sinensis flower'], ['tomato', 'Solanum lycopersicum plant fruit'],
+    ['lily', 'Lilium flower'], ['sunflower', 'Helianthus annuus flower head'], ['banyan', 'Ficus benghalensis prop roots'], ['sweet-potato', 'Ipomoea batatas tuberous roots'],
+    ['potato', 'Solanum tuberosum tubers'], ['opuntia', 'Opuntia cladodes'], ['pitcher-plant', 'Nepenthes pitcher'], ['rhizophora', 'Rhizophora mangrove roots'],
+    ['cuscuta', 'Cuscuta parasitic plant'], ['marchantia', 'Marchantia gemma cups'], ['selaginella', 'Selaginella plant'], ['cycas', 'Cycas revoluta'],
+  ].map(([id, query]) => ({ id: `plant-${id}`, query })),
+);
+targets.push(
   { id: 'dilwara-temples', wiki: 'Dilwara Temples', query: 'Dilwara temple Mount Abu' },
   { id: 'lingaraja-temple', wiki: 'Lingaraja Temple', query: 'Lingaraja Temple Bhubaneswar' },
   { id: 'hoysaleswara-temple', wiki: 'Hoysaleswara Temple', query: 'Hoysaleswara Temple Halebidu' },

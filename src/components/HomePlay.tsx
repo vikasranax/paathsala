@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Atom, Store } from 'lucide-react';
+import { ArrowRight, Atom, Leaf, Store } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 
 // Home page buttons for the character shop and the physics lab.
@@ -10,6 +10,7 @@ export default function HomePlay() {
   const cards = [
     { href: '/shop', title: t('navShop'), text: t('shopCardText'), Icon: Store },
     { href: '/tools/physics', title: t('navLab'), text: t('labCardText'), Icon: Atom },
+    { href: '/tools/plants', title: t('navPlants'), text: t('plantsCardText'), Icon: Leaf },
   ];
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginTop: 16 }}>
