@@ -28,6 +28,9 @@ import { societyPack } from './sharedSociety';
 import { physicalGeographyPack } from './sharedPhysicalGeography';
 import { humanGeographyPack } from './sharedHumanGeography';
 import { historyNotesPack, polityNotesPack } from './sharedDetailedNotes1';
+import { polityNotesPack3, societyNotesPack, governanceNotesPack, irNotesPack, securityNotesPack, ethicsNotesPack } from './sharedDetailedNotes6';
+import { historyNotesPack3 } from './sharedDetailedNotes5';
+import { economyNotesPack2, scienceNotesPack, environmentNotesPack2 } from './sharedDetailedNotes4';
 import { geographyNotesPack, environmentNotesPack, economyNotesPack } from './sharedDetailedNotes3';
 import { historyNotesPack2, polityNotesPack2 } from './sharedDetailedNotes2';
 import { revisionHistoryPack, revisionGeneralPack } from './sharedRevision1';
@@ -81,6 +84,16 @@ const packs: RegisteredPack[] = [
   { category: 'geography', pack: humanGeographyPack },
   { category: 'history', pack: historyNotesPack },
   { category: 'polity', pack: polityNotesPack },
+  { category: 'polity', pack: polityNotesPack3 },
+  { category: 'society', pack: societyNotesPack },
+  { category: 'polity', pack: governanceNotesPack },
+  { category: 'ir', pack: irNotesPack },
+  { category: 'security', pack: securityNotesPack },
+  { category: 'ethics', pack: ethicsNotesPack },
+  { category: 'history', pack: historyNotesPack3 },
+  { category: 'economy', pack: economyNotesPack2 },
+  { category: 'science', pack: scienceNotesPack },
+  { category: 'environment', pack: environmentNotesPack2 },
   { category: 'geography', pack: geographyNotesPack },
   { category: 'environment', pack: environmentNotesPack },
   { category: 'economy', pack: economyNotesPack },
