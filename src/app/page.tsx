@@ -24,10 +24,10 @@ export default function Home() {
 
         <div style={{ maxWidth: '1180px', margin: '0 auto', padding: 'clamp(20px, 4vw, 40px) clamp(16px, 4vw, 36px) 64px' }}>
           <TodayStrip examId={selectedIds[0] ?? 'upsc-cse'} />
-          <HomePlay />
 
           <section id="exams" style={{ marginTop: 'clamp(28px, 5vw, 48px)', scrollMarginTop: '16px' }}>
             <ExamSelector onChange={setSelectedIds} />
+            <HomePlay />
           </section>
 
           {upcoming.length > 0 && (
